@@ -3,8 +3,8 @@
 BGP 201 Mobil Programlama dersi dönem projesi.
 
 ## Öğrenci Bilgileri
-- Furkan Taşdelen - öğrenci no: (eklenecek)
-- Takım arkadaşı - öğrenci no: (isim ve numara eklenecek)
+- Furkan Taşdelen - öğrenci no: 250408066
+- Arda Elibüyük - öğrenci no: 250408067
 
 Grup numaraları: 250408066 ve 250408067
 
