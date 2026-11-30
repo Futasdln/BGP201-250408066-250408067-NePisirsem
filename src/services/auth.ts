@@ -1,5 +1,4 @@
 // Giriş/kayıt işlemleri. Şimdilik SAHTE veri döner.
-// H12'de gerçek Firebase Authentication koduyla değiştirilecek.
 import { Kullanici } from '../types';
 
 export async function girisYap(email: string, sifre: string): Promise<Kullanici> {
