@@ -1,18 +1,14 @@
-// Uygulamada kullanılan veri modelleri.
-// Backend ve frontend bu tiplere göre çalışır.
-
 export type Kullanici = {
   uid: string;
   email: string;
   ad: string;
 };
 
-// Kilerdeki bir malzeme
 export type Malzeme = {
   id: string;
   ad: string;
   miktar: string;
-  sonKullanmaTarihi?: string; // örnek: "2026-12-01"
+  sonKullanmaTarihi?: string;
 };
 
 export type Tarif = {
@@ -22,6 +18,19 @@ export type Tarif = {
   gorselUrl: string;
   malzemeler: string[];
   yapilis: string;
+};
+
+export type ApiYemek = {
+  idMeal: string;
+  strMeal: string;
+  strCategory: string | null;
+  strMealThumb: string | null;
+  strInstructions: string | null;
+  [alanAdi: string]: string | null | undefined;
+};
+
+export type ApiYanit = {
+  meals: ApiYemek[] | null;
 };
 
 export type AlisverisOgesi = {
