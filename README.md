@@ -8,11 +8,11 @@
 - **Ders Adı:** BGP 201 Mobil Programlama
 - **Proje Adı:** NePişirsem
 - **Grup Üyeleri ve Görev Dağılımı (Yönerge Bölüm 3.7):**
-  - **1. Geliştirici (SİZ):** Frontend & UI/UX Geliştiricisi - *Öğrenci No: 250408066*
+  - **1. Geliştirici (SİZ):** Arda Elibüyük (Frontend & UI/UX Geliştiricisi) - *Öğrenci No: 250408067*
     - **Sorumluluk Alanı:** Mobil Arayüz & Kullanıcı Deneyimi (UI/UX)
     - **Ekran Tasarımları:** Login, Register, Home, Kiler (Pantry), Akıllı Arama (RecipeSearch), Tarif Detay (RecipeDetail), Alışveriş Listesi (ShoppingList), Profil & Ayarlar (Profile).
     - **Bileşen & UX:** Navigasyon (Stack & Tab), Form Giriş Kontrolleri (Regex Validasyon), FlatList Performansı, Açık/Koyu Tema (Dark Mode) ve Ön Yüz REST API Veri Bağlantıları.
-  - **2. Geliştirici:** Backend, Veri & Mimari Geliştiricisi - *Öğrenci No: 250408067*
+  - **2. Geliştirici:** Furkan Taşdelen (Backend, Veri & Mimari Geliştiricisi) - *Öğrenci No: 250408066*
     - **Sorumluluk Alanı:** Arka Yüz Servisleri, Veritabanı Mimarisi & Eşleşme Algoritmaları
     - **Veri & API:** İlişkisel Veritabanı (PostgreSQL / Firestore), JWT Kimlik Doğrulama & Yetkilendirme Servisleri, DTO/Entity Veri Modelleri ve API Uç Noktaları.
     - **İş Mantığı:** Kilerdeki malzemelere göre tarif uygunluk yüzdesi hesaplayan eşleşme sorguları ve çevrimdışı önbellekleme (Caching/Sync).

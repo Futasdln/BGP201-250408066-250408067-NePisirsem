@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { CustomInput } from '../components/CustomInput';
 import { CustomButton } from '../components/CustomButton';
 import { PantryItemRow } from '../components/PantryItemRow';
+import { EmptyState } from '../components/EmptyState';
 import { PantryItem } from '../types';
 
 const INITIAL_PANTRY: PantryItem[] = [
@@ -78,29 +79,24 @@ export default function PantryScreen() {
             </View>
 
             <View style={[styles.summaryRow, { marginTop: spacing.md, marginBottom: spacing.xs }]}>
-              <Text style={{ color: colors.textSecondary, fontSize: fontSizes.bodySmall, fontWeight: '700' }}>
+              <Text style={[styles.summaryLabel, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
                 MEVCUT MALZEMELER ({items.length})
               </Text>
               <CustomButton
                 title="Tarif Eşleştir ⚡"
                 onPress={() => navigation.navigate('SearchTab')}
                 variant="secondary"
-                style={{ paddingVertical: 6, paddingHorizontal: 12 }}
-                textStyle={{ fontSize: fontSizes.caption }}
+                size="small"
               />
             </View>
           </View>
         }
         ListEmptyComponent={
-          <View style={[styles.emptyContainer, { padding: spacing.xl }]}>
-            <Text style={{ fontSize: 36, marginBottom: spacing.sm }}>🧊</Text>
-            <Text style={{ color: colors.text, fontSize: fontSizes.body, fontWeight: '700' }}>
-              Kileriniz Henüz Boş
-            </Text>
-            <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption, textAlign: 'center', marginTop: spacing.xs }}>
-              Yukarıdaki formu kullanarak evinizdeki malzemeleri ekleyin.
-            </Text>
-          </View>
+          <EmptyState
+            icon="🧊"
+            title="Kileriniz Henüz Boş"
+            description="Yukarıdaki formu kullanarak evinizdeki mevcut malzemeleri ekleyin."
+          />
         }
       />
     </View>
@@ -121,6 +117,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  summaryLabel: {
+    fontWeight: '700',
   },
   emptyContainer: {
     alignItems: 'center',

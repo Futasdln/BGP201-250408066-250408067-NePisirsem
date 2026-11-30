@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, RefreshControl, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList, RefreshControl } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
 import { RecipeCard } from '../components/RecipeCard';
+import { SearchBar } from '../components/SearchBar';
+import { CategoryChip } from '../components/CategoryChip';
+import { EmptyState } from '../components/EmptyState';
 import { Recipe } from '../types';
 
 const MOCK_RECIPES: Recipe[] = [
@@ -124,14 +127,11 @@ export default function HomeScreen() {
               </Text>
             </View>
 
-            <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.md, marginTop: spacing.md, paddingHorizontal: spacing.md }]}>
-              <Text style={{ marginRight: spacing.sm, fontSize: fontSizes.body }}>🔍</Text>
-              <TextInput
-                placeholder="Tarif veya yemek adı ara..."
-                placeholderTextColor={colors.textMuted}
+            <View style={{ marginTop: spacing.md }}>
+              <SearchBar
                 value={searchQuery}
                 onChangeText={setSearchQuery}
-                style={[styles.searchInput, { color: colors.text, fontSize: fontSizes.body }]}
+                placeholder="Tarif veya yemek adı ara..."
               />
             </View>
 
@@ -141,48 +141,27 @@ export default function HomeScreen() {
               data={CATEGORIES}
               keyExtractor={(item) => item}
               style={{ marginTop: spacing.md }}
-              renderItem={({ item }) => {
-                const isSelected = selectedCategory === item;
-                return (
-                  <TouchableOpacity
-                    onPress={() => setSelectedCategory(item)}
-                    style={[
-                      styles.categoryChip,
-                      {
-                        backgroundColor: isSelected ? colors.primary : colors.card,
-                        borderColor: isSelected ? colors.primary : colors.border,
-                        borderRadius: borderRadius.round,
-                        paddingHorizontal: spacing.md,
-                        paddingVertical: spacing.xs + 3,
-                        marginRight: spacing.sm,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        color: isSelected ? '#FFFFFF' : colors.textSecondary,
-                        fontWeight: isSelected ? '700' : '500',
-                        fontSize: fontSizes.bodySmall,
-                      }}
-                    >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              }}
+              renderItem={({ item }) => (
+                <CategoryChip
+                  label={item}
+                  isSelected={selectedCategory === item}
+                  onPress={() => setSelectedCategory(item)}
+                />
+              )}
             />
           </View>
         }
         ListEmptyComponent={
-          <View style={[styles.emptyBox, { padding: spacing.xl }]}>
-            <Text style={{ fontSize: 40, marginBottom: spacing.sm }}>🥣</Text>
-            <Text style={{ color: colors.text, fontSize: fontSizes.subtitle, fontWeight: '700' }}>
-              Tarif Bulunamadı
-            </Text>
-            <Text style={{ color: colors.textMuted, fontSize: fontSizes.bodySmall, textAlign: 'center', marginTop: spacing.xs }}>
-              Arama kriterlerinize uygun tarif bulunamadı. Lütfen başka bir terim deneyin.
-            </Text>
-          </View>
+          <EmptyState
+            icon="🥣"
+            title="Tarif Bulunamadı"
+            description="Arama kriterlerinize uygun tarif bulunamadı. Lütfen başka bir filtre veya arama terimi deneyin."
+            actionTitle="Filtreleri Temizle"
+            onActionPress={() => {
+              setSearchQuery('');
+              setSelectedCategory('Tümü');
+            }}
+          />
         }
       />
     </View>

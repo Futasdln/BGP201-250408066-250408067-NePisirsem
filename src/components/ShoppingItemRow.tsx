@@ -31,10 +31,10 @@ export const ShoppingItemRow: React.FC<ShoppingItemRowProps> = ({ item, onToggle
           styles.checkbox,
           {
             borderColor: item.isCompleted ? colors.success : colors.border,
-            backgroundColor: item.isCompleted ? colors.success : 'transparent',
             borderRadius: borderRadius.sm,
             marginRight: spacing.md,
           },
+          item.isCompleted ? { backgroundColor: colors.success } : styles.transparentBg,
         ]}
       >
         {item.isCompleted ? <Text style={styles.checkMark}>✓</Text> : null}
@@ -47,8 +47,8 @@ export const ShoppingItemRow: React.FC<ShoppingItemRowProps> = ({ item, onToggle
             {
               color: item.isCompleted ? colors.textMuted : colors.text,
               fontSize: fontSizes.body,
-              textDecorationLine: item.isCompleted ? 'line-through' : 'none',
             },
+            item.isCompleted ? styles.completedName : null,
           ]}
         >
           {item.name}
@@ -90,8 +90,14 @@ const styles = StyleSheet.create({
   textCol: {
     flex: 1,
   },
+  transparentBg: {
+    backgroundColor: 'transparent',
+  },
   name: {
     fontWeight: '600',
+  },
+  completedName: {
+    textDecorationLine: 'line-through',
   },
   measure: {
     marginTop: 2,

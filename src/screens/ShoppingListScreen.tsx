@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { CustomInput } from '../components/CustomInput';
 import { CustomButton } from '../components/CustomButton';
 import { ShoppingItemRow } from '../components/ShoppingItemRow';
+import { EmptyState } from '../components/EmptyState';
 import { ShoppingItem } from '../types';
 
 const INITIAL_SHOPPING_LIST: ShoppingItem[] = [
@@ -73,29 +74,24 @@ export default function ShoppingListScreen() {
             </View>
 
             <View style={[styles.actionsRow, { marginTop: spacing.md }]}>
-              <Text style={{ color: colors.textSecondary, fontSize: fontSizes.bodySmall, fontWeight: '700' }}>
+              <Text style={[styles.actionsLabel, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
                 ALINACAKLAR ({items.filter((i) => !i.isCompleted).length} / {items.length})
               </Text>
               <CustomButton
                 title="Tamamlananları Sil"
                 onPress={handleClearCompleted}
                 variant="outline"
-                style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                textStyle={{ fontSize: fontSizes.caption }}
+                size="small"
               />
             </View>
           </View>
         }
         ListEmptyComponent={
-          <View style={[styles.emptyContainer, { padding: spacing.xl }]}>
-            <Text style={{ fontSize: 40, marginBottom: spacing.sm }}>🎉</Text>
-            <Text style={{ color: colors.text, fontSize: fontSizes.body, fontWeight: '700' }}>
-              Listeniz Tertemiz!
-            </Text>
-            <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption, textAlign: 'center', marginTop: spacing.xs }}>
-              Eksik malzemeniz kalmadı ya da henüz bir tariften malzeme eklemediniz.
-            </Text>
-          </View>
+          <EmptyState
+            icon="🎉"
+            title="Listeniz Tertemiz!"
+            description="Eksik malzemeniz kalmadı ya da henüz bir tariften malzeme eklemediniz."
+          />
         }
       />
     </View>
@@ -116,6 +112,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  actionsLabel: {
+    fontWeight: '700',
   },
   emptyContainer: {
     alignItems: 'center',

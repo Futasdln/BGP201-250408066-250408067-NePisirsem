@@ -58,7 +58,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, onPress }) => {
               {
                 color: colors.text,
                 fontSize: fontSizes.subtitle,
-                flex: 1,
               },
             ]}
           >
@@ -133,6 +132,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '700',
+    flex: 1,
   },
   category: {
     fontWeight: '600',

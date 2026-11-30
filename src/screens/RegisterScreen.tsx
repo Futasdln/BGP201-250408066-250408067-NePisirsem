@@ -116,7 +116,7 @@ export default function RegisterScreen({ navigation }: Props) {
             Zaten hesabınız var mı?{' '}
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-            <Text style={{ color: colors.primary, fontWeight: '700', fontSize: fontSizes.bodySmall }}>
+            <Text style={[styles.loginLink, { color: colors.primary, fontSize: fontSizes.bodySmall }]}>
               Giriş Yap
             </Text>
           </TouchableOpacity>
@@ -148,5 +148,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  loginLink: {
+    fontWeight: '700',
   },
 });

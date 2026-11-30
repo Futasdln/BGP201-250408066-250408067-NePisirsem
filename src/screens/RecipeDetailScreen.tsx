@@ -4,6 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
 import { CustomButton } from '../components/CustomButton';
+import { Badge } from '../components/Badge';
 import { RecipeIngredient } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'RecipeDetail'>;
@@ -72,9 +73,10 @@ export default function RecipeDetailScreen({ route }: Props) {
               Malzemeler ({ingredients.length})
             </Text>
             {missingIngredients.length > 0 && (
-              <Text style={{ color: colors.error, fontSize: fontSizes.caption, fontWeight: '700' }}>
-                {missingIngredients.length} Eksik
-              </Text>
+              <Badge
+                label={`${missingIngredients.length} Eksik`}
+                variant="warning"
+              />
             )}
           </View>
 
@@ -92,25 +94,11 @@ export default function RecipeDetailScreen({ route }: Props) {
               <Text style={[styles.ingredientText, { color: colors.text, fontSize: fontSizes.bodySmall }]}>
                 • {item.name} ({item.measure})
               </Text>
-              <View
-                style={[
-                  styles.statusTag,
-                  {
-                    backgroundColor: item.inPantry ? colors.primaryLight : colors.badge,
-                    borderRadius: borderRadius.sm,
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: item.inPantry ? colors.primaryDark : colors.error,
-                    fontSize: fontSizes.caption,
-                    fontWeight: '700',
-                  }}
-                >
-                  {item.inPantry ? '✓ Evde Var' : '✕ Eksik'}
-                </Text>
-              </View>
+              <Badge
+                label={item.inPantry ? 'Evde Var' : 'Eksik'}
+                variant={item.inPantry ? 'success' : 'warning'}
+                icon={item.inPantry ? '✓' : '✕'}
+              />
             </View>
           ))}
 

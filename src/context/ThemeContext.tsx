@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { LIGHT_COLORS, DARK_COLORS, ThemeColors, SPACING, FONT_SIZES, BORDER_RADIUS } from '../constants/theme';
+import { LIGHT_COLORS, DARK_COLORS, ThemeColors, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '../constants/theme';
 
 interface ThemeContextType {
   isDarkMode: boolean;
@@ -7,6 +7,7 @@ interface ThemeContextType {
   spacing: typeof SPACING;
   fontSizes: typeof FONT_SIZES;
   borderRadius: typeof BORDER_RADIUS;
+  shadows: typeof SHADOWS;
   toggleTheme: () => void;
 }
 
@@ -29,6 +30,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         spacing: SPACING,
         fontSizes: FONT_SIZES,
         borderRadius: BORDER_RADIUS,
+        shadows: SHADOWS,
         toggleTheme,
       }}
     >

@@ -6,6 +6,7 @@ export interface CustomButtonProps {
   title: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'outline' | 'danger';
+  size?: 'small' | 'medium' | 'large';
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -16,6 +17,7 @@ export const CustomButton: React.FC<CustomButtonProps> = ({
   title,
   onPress,
   variant = 'primary',
+  size = 'medium',
   loading = false,
   disabled = false,
   style,
@@ -27,6 +29,20 @@ export const CustomButton: React.FC<CustomButtonProps> = ({
   let textColor = '#FFFFFF';
   let borderWidth = 0;
   let borderColor = 'transparent';
+
+  let paddingVertical: number = spacing.md - 2;
+  let paddingHorizontal: number = spacing.lg;
+  let fontSize: number = fontSizes.body;
+
+  if (size === 'small') {
+    paddingVertical = spacing.xs + 2;
+    paddingHorizontal = spacing.md;
+    fontSize = fontSizes.caption + 1;
+  } else if (size === 'large') {
+    paddingVertical = spacing.md + 4;
+    paddingHorizontal = spacing.xl;
+    fontSize = fontSizes.subtitle;
+  }
 
   if (variant === 'secondary') {
     backgroundColor = colors.secondary;
@@ -57,8 +73,8 @@ export const CustomButton: React.FC<CustomButtonProps> = ({
         {
           backgroundColor,
           borderRadius: borderRadius.md,
-          paddingVertical: spacing.md - 2,
-          paddingHorizontal: spacing.lg,
+          paddingVertical,
+          paddingHorizontal,
           borderWidth,
           borderColor,
         },
@@ -68,16 +84,7 @@ export const CustomButton: React.FC<CustomButtonProps> = ({
       {loading ? (
         <ActivityIndicator size="small" color={textColor} />
       ) : (
-        <Text
-          style={[
-            styles.text,
-            {
-              color: textColor,
-              fontSize: fontSizes.body,
-            },
-            textStyle,
-          ]}
-        >
+        <Text style={[styles.text, { color: textColor, fontSize }, textStyle]}>
           {title}
         </Text>
       )}

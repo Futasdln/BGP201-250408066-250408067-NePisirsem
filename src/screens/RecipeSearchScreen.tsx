@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
 import { RecipeCard } from '../components/RecipeCard';
+import { CategoryChip } from '../components/CategoryChip';
+import { EmptyState } from '../components/EmptyState';
 import { Recipe } from '../types';
 
 const SEARCH_RESULTS: Recipe[] = [
@@ -104,43 +106,31 @@ export default function RecipeSearchScreen() {
               <Text style={[styles.headerTitle, { color: colors.text, fontSize: fontSizes.subtitle }]}>
                 Kiler Eşleşme Oranları 📊
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: fontSizes.bodySmall, marginTop: 4 }}>
+              <Text style={[styles.headerSub, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
                 Malzemelerinize en uygun tarifler yüksek eşleşme yüzdesiyle sıralandı.
               </Text>
 
               <View style={[styles.filterRow, { marginTop: spacing.md }]}>
-                {DIFFICULTY_FILTERS.map((diff) => {
-                  const isSelected = selectedDifficulty === diff;
-                  return (
-                    <TouchableOpacity
-                      key={diff}
-                      onPress={() => setSelectedDifficulty(diff)}
-                      style={[
-                        styles.filterButton,
-                        {
-                          backgroundColor: isSelected ? colors.primary : colors.inputBackground,
-                          borderRadius: borderRadius.md,
-                          paddingVertical: spacing.xs + 2,
-                          paddingHorizontal: spacing.md,
-                          marginRight: spacing.sm,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          color: isSelected ? '#FFFFFF' : colors.textSecondary,
-                          fontWeight: isSelected ? '700' : '500',
-                          fontSize: fontSizes.caption,
-                        }}
-                      >
-                        {diff}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                {DIFFICULTY_FILTERS.map((diff) => (
+                  <CategoryChip
+                    key={diff}
+                    label={diff}
+                    isSelected={selectedDifficulty === diff}
+                    onPress={() => setSelectedDifficulty(diff)}
+                  />
+                ))}
               </View>
             </View>
           </View>
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon="🔍"
+            title="Eşleşen Tarif Yok"
+            description="Seçtiğiniz zorluk derecesinde kilerinizle eşleşen tarif bulunamadı."
+            actionTitle="Tümünü Göster"
+            onActionPress={() => setSelectedDifficulty('Tümü')}
+          />
         }
       />
     </View>
@@ -156,6 +146,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontWeight: '800',
+  },
+  headerSub: {
+    marginTop: 4,
   },
   filterRow: {
     flexDirection: 'row',

@@ -28,13 +28,13 @@ export default function ProfileScreen() {
     >
       <View style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg }]}>
         <View style={[styles.avatarBox, { backgroundColor: colors.primaryLight, borderRadius: borderRadius.round }]}>
-          <Text style={{ fontSize: 36 }}>👨‍🍳</Text>
+          <Text style={styles.avatarEmoji}>👨‍🍳</Text>
         </View>
         <Text style={[styles.userName, { color: colors.text, fontSize: fontSizes.title, marginTop: spacing.sm }]}>
-          Arda & Ekip Arkadaşı
+          Arda Elibüyük & Furkan Taşdelen
         </Text>
         <Text style={[styles.userEmail, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
-          BGP 201 Mobil Programlama
+          BGP 201 Mobil Programlama (250408067 - 250408066)
         </Text>
 
         <View style={[styles.statsRow, { borderColor: colors.border, marginTop: spacing.md, paddingTop: spacing.md }]}>
@@ -55,7 +55,7 @@ export default function ProfileScreen() {
         </Text>
 
         <View style={styles.settingRow}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.settingTextCol}>
             <Text style={[styles.settingLabel, { color: colors.text, fontSize: fontSizes.bodySmall }]}>
               Karanlık Mod (Dark Mode) 🌙
             </Text>
@@ -108,6 +108,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarEmoji: {
+    fontSize: 36,
+  },
   userName: {
     fontWeight: '800',
   },
@@ -137,6 +140,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 8,
+  },
+  settingTextCol: {
+    flex: 1,
   },
   settingLabel: {
     fontWeight: '600',
