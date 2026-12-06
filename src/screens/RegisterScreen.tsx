@@ -5,12 +5,13 @@ import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
 import { CustomInput } from '../components/CustomInput';
 import { CustomButton } from '../components/CustomButton';
+import { BrandLogo } from '../components/BrandLogo';
 import { validateRegisterForm } from '../utils/validation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
 export default function RegisterScreen({ navigation }: Props) {
-  const { colors, spacing, fontSizes, borderRadius } = useTheme();
+  const { colors, spacing, fontSizes, borderRadius, shadows } = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +48,8 @@ export default function RegisterScreen({ navigation }: Props) {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text, fontSize: fontSizes.header }]}>
+        <BrandLogo size="medium" showWordmark={false} />
+        <Text style={[styles.title, { color: colors.secondary, fontSize: fontSizes.header, marginTop: spacing.md }]}>
           Hesap Oluştur
         </Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: fontSizes.body, marginTop: spacing.xs }]}>
@@ -55,7 +57,13 @@ export default function RegisterScreen({ navigation }: Props) {
         </Text>
       </View>
 
-      <View style={[styles.formCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg }]}>
+      <View
+        style={[
+          styles.formCard,
+          shadows.sm,
+          { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg },
+        ]}
+      >
         <CustomInput
           label="Ad Soyad"
           placeholder="Ahmet Yılmaz"

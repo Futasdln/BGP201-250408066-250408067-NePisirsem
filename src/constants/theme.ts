@@ -2,7 +2,9 @@ export interface ThemeColors {
   primary: string;
   primaryLight: string;
   primaryDark: string;
+  accentAmber: string;
   secondary: string;
+  secondaryLight: string;
   background: string;
   surface: string;
   card: string;
@@ -18,41 +20,45 @@ export interface ThemeColors {
 }
 
 export const LIGHT_COLORS: ThemeColors = {
-  primary: '#FF6B4A',
-  primaryLight: '#FFE8E3',
-  primaryDark: '#E04F2E',
-  secondary: '#2EC4B6',
-  background: '#F8F9FA',
+  primary: '#F4733D', // Logodaki sıcak turuncu ("Ne" ve ana ikon rengi)
+  primaryLight: '#FFF0E8',
+  primaryDark: '#E8533F', // Logodaki mercan-kırmızı alt geçiş tonu
+  accentAmber: '#FEB63E', // Logodaki sıcak kehribar-altın üst geçiş tonu
+  secondary: '#335D76', // Logodaki çatal/kaşık ve "Pişirsem" laciverti
+  secondaryLight: '#EBF2F6',
+  background: '#FAF8F6',
   surface: '#FFFFFF',
   card: '#FFFFFF',
-  text: '#1A202C',
-  textSecondary: '#4A5568',
-  textMuted: '#A0AEC0',
-  border: '#E2E8F0',
+  text: '#1E3342',
+  textSecondary: '#4F6778',
+  textMuted: '#8FA0AC',
+  border: '#E8E4DF',
   error: '#E53E3E',
-  success: '#38A169',
-  warning: '#DD6B20',
-  badge: '#FFF5F2',
-  inputBackground: '#F7FAFC',
+  success: '#2E9D68',
+  warning: '#F59E0B',
+  badge: '#FFF3EC',
+  inputBackground: '#F7F5F2',
 };
 
 export const DARK_COLORS: ThemeColors = {
-  primary: '#FF7D5F',
-  primaryLight: '#3D201A',
-  primaryDark: '#FF5733',
-  secondary: '#2EC4B6',
-  background: '#121212',
-  surface: '#1E1E1E',
-  card: '#242424',
-  text: '#F7FAFC',
-  textSecondary: '#CBD5E0',
-  textMuted: '#718096',
-  border: '#333333',
+  primary: '#FF824D',
+  primaryLight: '#3B2219',
+  primaryDark: '#F05A43',
+  accentAmber: '#FFC45C',
+  secondary: '#6DA5C7', // Koyu temada okunaklı çatal/kaşık lacivert-mavi tonu
+  secondaryLight: '#1E2D38',
+  background: '#121619',
+  surface: '#1B2126',
+  card: '#222930',
+  text: '#F7F8FA',
+  textSecondary: '#C3CDD6',
+  textMuted: '#7D8B97',
+  border: '#2F3840',
   error: '#FC8181',
   success: '#68D391',
   warning: '#F6AD55',
-  badge: '#362420',
-  inputBackground: '#2A2A2A',
+  badge: '#33231D',
+  inputBackground: '#1D242B',
 };
 
 export const SPACING = {

@@ -5,10 +5,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
 import { CustomButton } from '../components/CustomButton';
+import { BrandLogo } from '../components/BrandLogo';
 
 export default function ProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { isDarkMode, toggleTheme, colors, spacing, fontSizes, borderRadius } = useTheme();
+  const { isDarkMode, toggleTheme, colors, spacing, fontSizes, borderRadius, shadows } = useTheme();
 
   const handleLogout = () => {
     Alert.alert('Çıkış Yap', 'Hesabınızdan çıkış yapmak istediğinize emin misiniz?', [
@@ -26,15 +27,19 @@ export default function ProfileScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={{ padding: spacing.md }}
     >
-      <View style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg }]}>
-        <View style={[styles.avatarBox, { backgroundColor: colors.primaryLight, borderRadius: borderRadius.round }]}>
-          <Text style={styles.avatarEmoji}>👨‍🍳</Text>
-        </View>
-        <Text style={[styles.userName, { color: colors.text, fontSize: fontSizes.title, marginTop: spacing.sm }]}>
+      <View
+        style={[
+          styles.profileCard,
+          shadows.sm,
+          { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg },
+        ]}
+      >
+        <BrandLogo size="medium" showWordmark={false} />
+        <Text style={[styles.userName, { color: colors.text, fontSize: fontSizes.title, marginTop: spacing.md }]}>
           Arda Elibüyük & Furkan Taşdelen
         </Text>
         <Text style={[styles.userEmail, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
-          BGP 201 Mobil Programlama (250408067 - 250408066)
+          BGP 201 Mobil Programlama
         </Text>
 
         <View style={[styles.statsRow, { borderColor: colors.border, marginTop: spacing.md, paddingTop: spacing.md }]}>
@@ -101,15 +106,6 @@ const styles = StyleSheet.create({
   profileCard: {
     alignItems: 'center',
     borderWidth: 1,
-  },
-  avatarBox: {
-    width: 72,
-    height: 72,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarEmoji: {
-    fontSize: 36,
   },
   userName: {
     fontWeight: '800',

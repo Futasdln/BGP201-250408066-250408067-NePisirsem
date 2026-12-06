@@ -5,12 +5,13 @@ import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
 import { CustomInput } from '../components/CustomInput';
 import { CustomButton } from '../components/CustomButton';
+import { BrandLogo } from '../components/BrandLogo';
 import { validateLoginForm } from '../utils/validation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
-  const { colors, spacing, fontSizes, borderRadius } = useTheme();
+  const { colors, spacing, fontSizes, borderRadius, shadows } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -40,18 +41,19 @@ export default function LoginScreen({ navigation }: Props) {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <View style={[styles.logoBadge, { backgroundColor: colors.primaryLight, borderRadius: borderRadius.round }]}>
-          <Text style={styles.logoIcon}>🍳</Text>
-        </View>
-        <Text style={[styles.title, { color: colors.text, fontSize: fontSizes.header, marginTop: spacing.md }]}>
-          NePişirsem
-        </Text>
+        <BrandLogo size="large" showWordmark layout="vertical" />
         <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: fontSizes.body, marginTop: spacing.xs }]}>
           Evdeki malzemelerle harika tarifler keşfet
         </Text>
       </View>
 
-      <View style={[styles.formCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg }]}>
+      <View
+        style={[
+          styles.formCard,
+          shadows.sm,
+          { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg },
+        ]}
+      >
         <CustomInput
           label="E-Posta Adresi"
           placeholder="ornek@mail.com"
@@ -106,19 +108,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 32,
-  },
-  logoBadge: {
-    width: 80,
-    height: 80,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoIcon: {
-    fontSize: 40,
-  },
-  title: {
-    fontWeight: '800',
+    marginBottom: 28,
   },
   subtitle: {
     textAlign: 'center',

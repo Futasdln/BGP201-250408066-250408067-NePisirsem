@@ -8,6 +8,7 @@ import { RecipeCard } from '../components/RecipeCard';
 import { SearchBar } from '../components/SearchBar';
 import { CategoryChip } from '../components/CategoryChip';
 import { EmptyState } from '../components/EmptyState';
+import { BrandLogo } from '../components/BrandLogo';
 import { Recipe } from '../types';
 
 const MOCK_RECIPES: Recipe[] = [
@@ -118,13 +119,28 @@ export default function HomeScreen() {
         }
         ListHeaderComponent={
           <View style={{ marginBottom: spacing.md }}>
-            <View style={[styles.welcomeBanner, { backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg, padding: spacing.lg }]}>
-              <Text style={[styles.welcomeTitle, { color: colors.primaryDark, fontSize: fontSizes.title }]}>
-                Bugün Ne Pişirsek? 🍲
-              </Text>
-              <Text style={[styles.welcomeSub, { color: colors.textSecondary, fontSize: fontSizes.bodySmall, marginTop: spacing.xs }]}>
-                Kilerinizdeki malzemelere göre eşleşen en lezzetli tarifler aşağıda listelendi.
-              </Text>
+            <View
+              style={[
+                styles.welcomeBanner,
+                {
+                  backgroundColor: colors.primaryLight,
+                  borderColor: colors.primary + '25',
+                  borderRadius: borderRadius.lg,
+                  padding: spacing.lg,
+                },
+              ]}
+            >
+              <View style={styles.welcomeHeaderRow}>
+                <BrandLogo size="small" showWordmark={false} />
+                <View style={[styles.welcomeTextCol, { marginLeft: spacing.md }]}>
+                  <Text style={[styles.welcomeTitle, { color: colors.secondary, fontSize: fontSizes.title }]}>
+                    Bugün <Text style={{ color: colors.primary }}>NePişirsem</Text>?
+                  </Text>
+                  <Text style={[styles.welcomeSub, { color: colors.textSecondary, fontSize: fontSizes.bodySmall, marginTop: spacing.xs }]}>
+                    Kilerinizdeki malzemelere göre eşleşen tarifler aşağıda listelendi.
+                  </Text>
+                </View>
+              </View>
             </View>
 
             <View style={{ marginTop: spacing.md }}>
@@ -172,28 +188,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  welcomeBanner: {},
+  welcomeBanner: {
+    borderWidth: 1,
+  },
+  welcomeHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  welcomeTextCol: {
+    flex: 1,
+  },
   welcomeTitle: {
     fontWeight: '800',
   },
   welcomeSub: {
     lineHeight: 20,
-  },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 48,
-  },
-  searchInput: {
-    flex: 1,
-  },
-  categoryChip: {
-    borderWidth: 1,
-  },
-  emptyBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 40,
   },
 });

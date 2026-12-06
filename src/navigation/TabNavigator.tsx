@@ -3,6 +3,7 @@ import { Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { TabParamList } from './types';
 import { useTheme } from '../context/ThemeContext';
+import { BrandLogo } from '../components/BrandLogo';
 
 import HomeScreen from '../screens/HomeScreen';
 import PantryScreen from '../screens/PantryScreen';
@@ -23,6 +24,7 @@ const renderPantryIcon = ({ color }: { color: string }) => <Text style={[tabIcon
 const renderSearchIcon = ({ color }: { color: string }) => <Text style={[tabIconStyles.icon, { color }]}>⚡</Text>;
 const renderShoppingListIcon = ({ color }: { color: string }) => <Text style={[tabIconStyles.icon, { color }]}>🛒</Text>;
 const renderProfileIcon = ({ color }: { color: string }) => <Text style={[tabIconStyles.icon, { color }]}>👤</Text>;
+const renderHomeHeaderTitle = () => <BrandLogo size="small" showWordmark layout="horizontal" />;
 
 export default function TabNavigator() {
   const { colors, fontSizes } = useTheme();
@@ -62,6 +64,7 @@ export default function TabNavigator() {
         component={HomeScreen}
         options={{
           title: 'Ana Sayfa',
+          headerTitle: renderHomeHeaderTitle,
           tabBarIcon: renderHomeIcon,
         }}
       />
