@@ -14,6 +14,16 @@ export type MalzemeHatalari = {
   sonKullanmaTarihi?: string;
 };
 
+export type AlisverisHatalari = {
+  ad?: string;
+};
+
+export type TarifHatalari = {
+  ad?: string;
+  malzemeler?: string;
+  yapilis?: string;
+};
+
 const EMAIL_KALIBI = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TARIH_KALIBI = /^\d{4}-\d{2}-\d{2}$/;
 const EN_AZ_SIFRE = 6;
@@ -83,6 +93,36 @@ export function malzemeFormunuDogrula(
     ad: ad.trim() ? undefined : 'Malzeme adı boş bırakılamaz.',
     miktar: miktar.trim() ? undefined : 'Miktar boş bırakılamaz.',
     sonKullanmaTarihi: sonKullanmaTarihi ? tarihKontrol(sonKullanmaTarihi) : undefined,
+  };
+}
+
+export function alisverisFormunuDogrula(ad: string): AlisverisHatalari {
+  if (!ad.trim()) return { ad: 'Ürün adı boş bırakılamaz.' };
+  if (ad.trim().length < 2) return { ad: 'Ürün adı en az 2 karakter olmalıdır.' };
+  return {};
+}
+
+export function tarifFormunuDogrula(
+  ad: string,
+  malzemelerMetni: string,
+  yapilis: string
+): TarifHatalari {
+  return {
+    ad:
+      !ad.trim()
+        ? 'Tarif adı boş bırakılamaz.'
+        : ad.trim().length < 3
+        ? 'Tarif adı en az 3 karakter olmalıdır.'
+        : undefined,
+    malzemeler: malzemelerMetni.trim()
+      ? undefined
+      : 'En az bir malzeme giriniz (virgülle ayırabilirsiniz).',
+    yapilis:
+      !yapilis.trim()
+        ? 'Yapılış adımları boş bırakılamaz.'
+        : yapilis.trim().length < 10
+        ? 'Lütfen en az 10 karakterlik yapılış açıklaması giriniz.'
+        : undefined,
   };
 }
 

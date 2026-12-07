@@ -3,10 +3,10 @@ import { kategoriAdi } from '../constants/kategoriler';
 import {
   BOSLUKLAR,
   KOSE_YARICAPI,
-  RENKLER,
   TAM_YUVARLAK,
   YAZI_BOYUTLARI,
 } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { Tarif } from '../types';
 
 type TarifKartiProps = {
@@ -16,17 +16,29 @@ type TarifKartiProps = {
 };
 
 export default function TarifKarti({ tarif, eslesme, onPress }: TarifKartiProps) {
+  const { renkler } = useTheme();
+
   return (
-    <Pressable style={styles.kart} onPress={onPress}>
+    <Pressable
+      style={[styles.kart, { backgroundColor: renkler.kart, borderColor: renkler.kenarlik }]}
+      onPress={onPress}
+    >
       <Image source={{ uri: tarif.gorselUrl }} style={styles.gorsel} />
-      <View style={[styles.rozet, eslesme >= 70 ? styles.yuksekRozet : null]}>
-        <Text style={styles.rozetYazi}>%{eslesme} Uyumlu</Text>
+      <View
+        style={[
+          styles.rozet,
+          { backgroundColor: eslesme >= 70 ? renkler.basari : renkler.uyari },
+        ]}
+      >
+        <Text style={[styles.rozetYazi, { color: renkler.beyaz }]}>%{eslesme} Uyumlu</Text>
       </View>
       <View style={styles.bilgi}>
-        <Text style={styles.ad} numberOfLines={1}>
+        <Text style={[styles.ad, { color: renkler.yazi }]} numberOfLines={1}>
           {tarif.ad}
         </Text>
-        <Text style={styles.kategori}>{kategoriAdi(tarif.kategori)}</Text>
+        <Text style={[styles.kategori, { color: renkler.anaRenk }]}>
+          {kategoriAdi(tarif.kategori)}
+        </Text>
       </View>
     </Pressable>
   );
@@ -34,9 +46,7 @@ export default function TarifKarti({ tarif, eslesme, onPress }: TarifKartiProps)
 
 const styles = StyleSheet.create({
   kart: {
-    backgroundColor: RENKLER.kart,
     borderWidth: 1,
-    borderColor: RENKLER.kenarlik,
     borderRadius: KOSE_YARICAPI,
     marginBottom: BOSLUKLAR.orta,
     overflow: 'hidden',
@@ -49,16 +59,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: BOSLUKLAR.kucuk,
     right: BOSLUKLAR.kucuk,
-    backgroundColor: RENKLER.uyari,
     borderRadius: TAM_YUVARLAK,
     paddingHorizontal: BOSLUKLAR.kucuk,
     paddingVertical: 4,
   },
-  yuksekRozet: {
-    backgroundColor: RENKLER.basari,
-  },
   rozetYazi: {
-    color: RENKLER.beyaz,
     fontSize: YAZI_BOYUTLARI.kucuk,
     fontWeight: 'bold',
   },
@@ -66,12 +71,10 @@ const styles = StyleSheet.create({
     padding: BOSLUKLAR.orta,
   },
   ad: {
-    color: RENKLER.yazi,
     fontSize: YAZI_BOYUTLARI.altBaslik,
     fontWeight: 'bold',
   },
   kategori: {
-    color: RENKLER.anaRenk,
     fontSize: YAZI_BOYUTLARI.kucuk,
     fontWeight: 'bold',
     marginTop: 4,

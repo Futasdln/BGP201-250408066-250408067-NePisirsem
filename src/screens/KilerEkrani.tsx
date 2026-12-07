@@ -7,7 +7,8 @@ import Buton from '../components/Buton';
 import HataMesaji from '../components/HataMesaji';
 import MalzemeSatiri from '../components/MalzemeSatiri';
 import Yukleniyor from '../components/Yukleniyor';
-import { BOSLUKLAR, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { BOSLUKLAR, YAZI_BOYUTLARI } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { StackParametreleri } from '../navigation/types';
 import { malzemeleriGetir, malzemeSil } from '../services/kiler';
 import { Malzeme } from '../types';
@@ -15,6 +16,7 @@ import { kileriGrupla } from '../utils/kilerGruplari';
 
 export default function KilerEkrani() {
   const navigation = useNavigation<NativeStackNavigationProp<StackParametreleri>>();
+  const { renkler } = useTheme();
   const [malzemeler, setMalzemeler] = useState<Malzeme[]>([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState('');
@@ -59,12 +61,16 @@ export default function KilerEkrani() {
   if (hata) return <HataMesaji mesaj={hata} tekrarDene={kileriYukle} />;
 
   return (
-    <View style={styles.kapsayici}>
+    <View style={[styles.kapsayici, { backgroundColor: renkler.arkaPlan }]}>
       <SectionList
         sections={kileriGrupla(malzemeler)}
         keyExtractor={(malzeme) => malzeme.id}
         contentContainerStyle={styles.liste}
-        renderSectionHeader={({ section }) => <Text style={styles.baslik}>{section.baslik}</Text>}
+        renderSectionHeader={({ section }) => (
+          <Text style={[styles.baslik, { color: renkler.ikincil, backgroundColor: renkler.arkaPlan }]}>
+            {section.baslik}
+          </Text>
+        )}
         renderItem={({ item }) => <MalzemeSatiri malzeme={item} onSil={() => silmeyiSor(item)} />}
         ListEmptyComponent={
           <BosDurum simge="🧊" baslik="Kilerin boş" aciklama="Evdeki malzemeleri ekleyerek başla." />
@@ -80,14 +86,11 @@ export default function KilerEkrani() {
 const styles = StyleSheet.create({
   kapsayici: {
     flex: 1,
-    backgroundColor: RENKLER.arkaPlan,
   },
   liste: {
     padding: BOSLUKLAR.orta,
   },
   baslik: {
-    color: RENKLER.ikincil,
-    backgroundColor: RENKLER.arkaPlan,
     fontSize: YAZI_BOYUTLARI.altBaslik,
     fontWeight: 'bold',
     paddingVertical: BOSLUKLAR.kucuk,
