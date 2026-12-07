@@ -1,0 +1,35 @@
+// Kilere Türkçe yazılan malzemenin TheMealDB'deki İngilizce karşılığı
+export const MALZEME_SOZLUGU: Record<string, string> = {
+  domates: 'tomato',
+  yumurta: 'egg',
+  süt: 'milk',
+  un: 'flour',
+  şeker: 'sugar',
+  tereyağı: 'butter',
+  peynir: 'cheese',
+  yoğurt: 'yogurt',
+  tavuk: 'chicken',
+  et: 'beef',
+  kıyma: 'minced beef',
+  pirinç: 'rice',
+  makarna: 'pasta',
+  patates: 'potato',
+  soğan: 'onion',
+  sarımsak: 'garlic',
+  havuç: 'carrot',
+  biber: 'pepper',
+  patlıcan: 'aubergine',
+  kabak: 'courgette',
+  mantar: 'mushroom',
+  ıspanak: 'spinach',
+  limon: 'lemon',
+  elma: 'apple',
+  muz: 'banana',
+  mercimek: 'lentil',
+  nohut: 'chickpea',
+  maydanoz: 'parsley',
+  krema: 'cream',
+};
+
+// Her evde olduğu kabul edilir, eşleşme hesabına katılmaz
+export const HER_EVDE_OLANLAR = ['salt', 'water', 'pepper', 'black pepper', 'oil', 'vegetable oil'];
