@@ -5,13 +5,14 @@ import Buton from '../components/Buton';
 import FormAlani from '../components/FormAlani';
 import FormGirdisi from '../components/FormGirdisi';
 import { BOSLUKLAR, RENKLER } from '../constants/theme';
+import { useAuth } from '../hooks/useAuth';
 import { StackParametreleri } from '../navigation/types';
-import { kayitOl } from '../services/auth';
 import { hataVarMi, kayitFormunuDogrula, KayitHatalari } from '../utils/validation';
 
 type Props = NativeStackScreenProps<StackParametreleri, 'Kayit'>;
 
 export default function KayitEkrani({ navigation }: Props) {
+  const { kayitOl } = useAuth();
   const [ad, setAd] = useState('');
   const [email, setEmail] = useState('');
   const [sifre, setSifre] = useState('');
@@ -33,7 +34,7 @@ export default function KayitEkrani({ navigation }: Props) {
     try {
       setYukleniyor(true);
       await kayitOl(email.trim(), sifre, ad.trim());
-      navigation.reset({ index: 0, routes: [{ name: 'AnaSekmeler' }] });
+      navigation.popTo('AnaSekmeler');
     } catch {
       setGenelHata('Kayıt yapılamadı. Lütfen tekrar deneyin.');
     } finally {

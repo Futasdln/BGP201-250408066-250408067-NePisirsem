@@ -4,14 +4,16 @@ import { Pressable, StyleSheet, Text, TextInputInstance } from 'react-native';
 import Buton from '../components/Buton';
 import FormAlani from '../components/FormAlani';
 import FormGirdisi from '../components/FormGirdisi';
+import Logo from '../components/Logo';
 import { BOSLUKLAR, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { useAuth } from '../hooks/useAuth';
 import { StackParametreleri } from '../navigation/types';
-import { girisYap } from '../services/auth';
 import { girisFormunuDogrula, GirisHatalari, hataVarMi } from '../utils/validation';
 
 type Props = NativeStackScreenProps<StackParametreleri, 'Giris'>;
 
 export default function GirisEkrani({ navigation }: Props) {
+  const { girisYap } = useAuth();
   const [email, setEmail] = useState('');
   const [sifre, setSifre] = useState('');
   const [hatalar, setHatalar] = useState<GirisHatalari>({});
@@ -28,7 +30,7 @@ export default function GirisEkrani({ navigation }: Props) {
     try {
       setYukleniyor(true);
       await girisYap(email.trim(), sifre);
-      navigation.replace('AnaSekmeler');
+      navigation.popTo('AnaSekmeler');
     } catch {
       setGenelHata('Giriş yapılamadı. Lütfen tekrar deneyin.');
     } finally {
@@ -38,7 +40,7 @@ export default function GirisEkrani({ navigation }: Props) {
 
   return (
     <FormAlani>
-      <Text style={styles.baslik}>NePişirsem</Text>
+      <Logo />
 
       <FormGirdisi
         etiket="E-posta"
@@ -73,13 +75,6 @@ export default function GirisEkrani({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  baslik: {
-    color: RENKLER.anaRenk,
-    fontSize: YAZI_BOYUTLARI.baslik,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: BOSLUKLAR.buyuk,
-  },
   genelHata: {
     color: RENKLER.hata,
     textAlign: 'center',

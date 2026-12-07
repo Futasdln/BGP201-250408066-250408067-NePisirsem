@@ -1,11 +1,13 @@
 export type SekmeParametreleri = {
   Tarifler: undefined;
-  MalzemeEkle: undefined;
+  Kiler: undefined;
+  Profil: undefined;
 };
 
 export type StackParametreleri = {
+  AnaSekmeler: undefined;
   Giris: undefined;
   Kayit: undefined;
-  AnaSekmeler: undefined;
+  MalzemeEkle: undefined;
   TarifDetay: { tarifId: string };
 };
