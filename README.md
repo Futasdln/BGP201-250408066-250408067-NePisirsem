@@ -10,8 +10,8 @@
 - **Grup Üyeleri ve Görev Dağılımı (Yönerge Bölüm 3.7):**
   - **1. Geliştirici (SİZ):** Arda Elibüyük (Frontend & UI/UX Geliştiricisi) - *Öğrenci No: 250408067*
     - **Sorumluluk Alanı:** Mobil Arayüz & Kullanıcı Deneyimi (UI/UX)
-    - **Ekran Tasarımları:** Login, Register, Home, Kiler (Pantry), Akıllı Arama (RecipeSearch), Tarif Detay (RecipeDetail), Alışveriş Listesi (ShoppingList), Profil & Ayarlar (Profile).
-    - **Bileşen & UX:** Navigasyon (Stack & Tab), Form Giriş Kontrolleri (Regex Validasyon), FlatList Performansı, Açık/Koyu Tema (Dark Mode) ve Ön Yüz REST API Veri Bağlantıları.
+    - **Ekran Tasarımları:** Home, Kiler (Pantry), Akıllı Arama (RecipeSearch), Tarif Detay (RecipeDetail), Favorilerim (Favorites), Tarif Ekle (AddRecipe), Alışveriş Listesi (ShoppingList), Mutfak Profili & Ayarlar (Profile).
+    - **Bileşen & UX:** Navigasyon (Stack & Tab), Form Giriş Kontrolleri (Validasyon & Klavye Odak Yönetimi), FlatList Performansı, Açık/Koyu Tema (Dark Mode) ve Ön Yüz REST API Veri Bağlantıları.
   - **2. Geliştirici:** Furkan Taşdelen (Backend, Veri & Mimari Geliştiricisi) - *Öğrenci No: 250408066*
     - **Sorumluluk Alanı:** Arka Yüz Servisleri, Veritabanı Mimarisi & Eşleşme Algoritmaları
     - **Veri & API:** İlişkisel Veritabanı (PostgreSQL / Firestore), JWT Kimlik Doğrulama & Yetkilendirme Servisleri, DTO/Entity Veri Modelleri ve API Uç Noktaları.
@@ -46,14 +46,14 @@ Kullanıcıların evlerindeki kiler ve buzdolabı malzemelerini kaydederek yapab
 ---
 
 ## 📱 Ekranlar (En Az 7 Ekran Şartı)
-1. `LoginScreen` - Kullanıcı giriş ekranı ve doğrulama
-2. `RegisterScreen` - Kullanıcı kayıt formu
-3. `HomeScreen` - Öne çıkan tarifler, kategoriler ve arama
-4. `PantryScreen` - Kiler & buzdolabı malzeme yönetimi
-5. `RecipeSearchScreen` - Malzeme eşleşme oranlı filtreleme
-6. `RecipeDetailScreen` - Detaylı tarif, adımlar ve tek tıkla alışverişe ekleme
-7. `ShoppingListScreen` - Dinamik alışveriş listesi ve tamamlama
-8. `ProfileScreen` - Profil, tema seçimi (Dark Mode) ve oturum kapatma
+1. `HomeScreen` - Öne çıkan tarifler, kategoriler, hızlı işlemler ve arama
+2. `PantryScreen` - Kiler & buzdolabı malzeme yönetimi ve ekleme formu
+3. `RecipeSearchScreen` - Malzeme eşleşme oranlı filtreleme
+4. `RecipeDetailScreen` - Detaylı tarif, adımlar, favorileme ve tek tıkla alışverişe ekleme
+5. `ShoppingListScreen` - Dinamik alışveriş listesi ve tamamlama
+6. `FavoritesScreen` - Favori olarak kaydedilen tarifler listesi
+7. `AddRecipeScreen` - Kullanıcının kendi tarifini ekleyebildiği form ekranı
+8. `ProfileScreen` - Mutfak özeti, tema seçimi (Dark Mode) ve hızlı erişim menüsü
 
 ---
 

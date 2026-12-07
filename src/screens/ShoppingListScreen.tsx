@@ -1,71 +1,90 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
+} from 'react-native';
 import { useTheme } from '../context/ThemeContext';
+import { usePantry } from '../context/PantryContext';
 import { CustomInput } from '../components/CustomInput';
 import { CustomButton } from '../components/CustomButton';
 import { ShoppingItemRow } from '../components/ShoppingItemRow';
 import { EmptyState } from '../components/EmptyState';
-import { ShoppingItem } from '../types';
-
-const INITIAL_SHOPPING_LIST: ShoppingItem[] = [
-  { id: '1', name: 'Biber', measure: '2 adet', isCompleted: false, recipeSource: 'Teriyaki Tavuk' },
-  { id: '2', name: 'Susam Yağı', measure: '1 çay kaşığı', isCompleted: false, recipeSource: 'Teriyaki Tavuk' },
-  { id: '3', name: 'Havuç', measure: '1 adet', isCompleted: true, recipeSource: 'Mercimek Çorbası' },
-];
+import { validateShoppingItemForm } from '../utils/validation';
 
 export default function ShoppingListScreen() {
-  const { colors, spacing, fontSizes, borderRadius } = useTheme();
-  const [items, setItems] = useState<ShoppingItem[]>(INITIAL_SHOPPING_LIST);
+  const { colors, spacing, fontSizes, borderRadius, shadows } = useTheme();
+  const {
+    shoppingItems,
+    addShoppingItem,
+    toggleShoppingItem,
+    deleteShoppingItem,
+    clearCompletedShopping,
+  } = usePantry();
+
   const [newItemName, setNewItemName] = useState('');
-
-  const handleToggle = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, isCompleted: !item.isCompleted } : item))
-    );
-  };
-
-  const handleDelete = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
+  const [nameError, setNameError] = useState<string | undefined>(undefined);
 
   const handleAddItem = () => {
-    if (!newItemName.trim()) {
-      Alert.alert('Uyarı', 'Lütfen ürün adını yazınız.');
+    Keyboard.dismiss();
+    const result = validateShoppingItemForm(newItemName);
+    if (!result.isValid) {
+      setNameError(result.errors.name);
       return;
     }
-    const item: ShoppingItem = {
-      id: Date.now().toString(),
-      name: newItemName.trim(),
-      measure: '1 Adet',
-      isCompleted: false,
-    };
-    setItems((prev) => [item, ...prev]);
+    setNameError(undefined);
+    addShoppingItem(newItemName);
     setNewItemName('');
   };
 
-  const handleClearCompleted = () => {
-    setItems((prev) => prev.filter((item) => !item.isCompleted));
-  };
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <FlatList
-        data={items}
+        data={shoppingItems}
         keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
-          <ShoppingItemRow item={item} onToggle={handleToggle} onDelete={handleDelete} />
+          <ShoppingItemRow
+            item={item}
+            onToggle={toggleShoppingItem}
+            onDelete={deleteShoppingItem}
+          />
         )}
         contentContainerStyle={{ padding: spacing.md }}
         ListHeaderComponent={
           <View style={{ marginBottom: spacing.md }}>
-            <View style={[styles.addCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.md }]}>
+            <View
+              style={[
+                styles.addCard,
+                shadows.sm,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                  borderRadius: borderRadius.lg,
+                  padding: spacing.md,
+                },
+              ]}
+            >
               <Text style={[styles.title, { color: colors.text, fontSize: fontSizes.subtitle, marginBottom: spacing.sm }]}>
                 Alışveriş Listem 🛒
               </Text>
               <CustomInput
                 placeholder="Listeye özel ürün ekle (Örn: Süt)"
                 value={newItemName}
-                onChangeText={setNewItemName}
+                onChangeText={(text) => {
+                  setNewItemName(text);
+                  if (nameError) setNameError(undefined);
+                }}
+                returnKeyType="done"
+                onSubmitEditing={handleAddItem}
+                error={nameError}
               />
               <CustomButton
                 title="+ Listeye Ekle"
@@ -75,11 +94,11 @@ export default function ShoppingListScreen() {
 
             <View style={[styles.actionsRow, { marginTop: spacing.md }]}>
               <Text style={[styles.actionsLabel, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
-                ALINACAKLAR ({items.filter((i) => !i.isCompleted).length} / {items.length})
+                ALINACAKLAR ({shoppingItems.filter((i) => !i.isCompleted).length} / {shoppingItems.length})
               </Text>
               <CustomButton
                 title="Tamamlananları Sil"
-                onPress={handleClearCompleted}
+                onPress={clearCompletedShopping}
                 variant="outline"
                 size="small"
               />
@@ -94,7 +113,7 @@ export default function ShoppingListScreen() {
           />
         }
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -115,10 +134,5 @@ const styles = StyleSheet.create({
   },
   actionsLabel: {
     fontWeight: '700',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 40,
   },
 });

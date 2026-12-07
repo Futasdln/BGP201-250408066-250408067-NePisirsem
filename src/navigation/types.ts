@@ -9,12 +9,12 @@ export type TabParamList = {
 };
 
 export type RootStackParamList = {
-  Login: undefined;
-  Register: undefined;
   MainTabs: NavigatorScreenParams<TabParamList>;
   RecipeDetail: {
     recipeId: string;
     recipeTitle: string;
     recipeThumbnail?: string;
   };
+  Favorites: undefined;
+  AddRecipe: undefined;
 };

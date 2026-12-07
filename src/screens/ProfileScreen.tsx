@@ -1,26 +1,17 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Switch, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
+import { usePantry } from '../context/PantryContext';
 import { CustomButton } from '../components/CustomButton';
 import { BrandLogo } from '../components/BrandLogo';
 
 export default function ProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isDarkMode, toggleTheme, colors, spacing, fontSizes, borderRadius, shadows } = useTheme();
-
-  const handleLogout = () => {
-    Alert.alert('Çıkış Yap', 'Hesabınızdan çıkış yapmak istediğinize emin misiniz?', [
-      { text: 'İptal', style: 'cancel' },
-      {
-        text: 'Çıkış',
-        style: 'destructive',
-        onPress: () => navigation.replace('Login'),
-      },
-    ]);
-  };
+  const { pantryItems, favoriteRecipeIds, recipes } = usePantry();
 
   return (
     <ScrollView
@@ -34,24 +25,45 @@ export default function ProfileScreen() {
           { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.lg },
         ]}
       >
-        <BrandLogo size="medium" showWordmark={false} />
-        <Text style={[styles.userName, { color: colors.text, fontSize: fontSizes.title, marginTop: spacing.md }]}>
-          Arda Elibüyük & Furkan Taşdelen
-        </Text>
-        <Text style={[styles.userEmail, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
-          BGP 201 Mobil Programlama
+        <BrandLogo size="medium" showWordmark layout="vertical" />
+        <Text style={[styles.userEmail, { color: colors.textSecondary, fontSize: fontSizes.bodySmall, marginTop: spacing.xs }]}>
+          Akıllı Mutfak & Tarif Asistanı
         </Text>
 
         <View style={[styles.statsRow, { borderColor: colors.border, marginTop: spacing.md, paddingTop: spacing.md }]}>
           <View style={styles.statBox}>
-            <Text style={[styles.statNum, { color: colors.primary, fontSize: fontSizes.title }]}>5</Text>
+            <Text style={[styles.statNum, { color: colors.primary, fontSize: fontSizes.title }]}>
+              {pantryItems.length}
+            </Text>
             <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption }}>Kiler Malzemesi</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={[styles.statNum, { color: colors.secondary, fontSize: fontSizes.title }]}>12</Text>
+            <Text style={[styles.statNum, { color: colors.secondary, fontSize: fontSizes.title }]}>
+              {favoriteRecipeIds.length}
+            </Text>
             <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption }}>Favori Tarif</Text>
           </View>
+          <View style={styles.statBox}>
+            <Text style={[styles.statNum, { color: colors.accentAmber, fontSize: fontSizes.title }]}>
+              {recipes.length}
+            </Text>
+            <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption }}>Toplam Tarif</Text>
+          </View>
         </View>
+      </View>
+
+      <View style={[styles.actionsCard, { marginTop: spacing.md }]}>
+        <CustomButton
+          title="★ Favori Tariflerimi Gör"
+          onPress={() => navigation.navigate('Favorites')}
+          variant="secondary"
+        />
+        <CustomButton
+          title="+ Kendi Tarifimi Ekle"
+          onPress={() => navigation.navigate('AddRecipe')}
+          variant="outline"
+          style={{ marginTop: spacing.sm }}
+        />
       </View>
 
       <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.md, marginTop: spacing.md }]}>
@@ -77,24 +89,17 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <View style={[styles.infoCard, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.md, marginTop: spacing.md }]}>
+      <View style={[styles.infoCard, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.md, marginTop: spacing.md, marginBottom: spacing.xl }]}>
         <Text style={[styles.infoTitle, { color: colors.text, fontSize: fontSizes.bodySmall }]}>
-          📌 Proje Bilgileri (Yönergeye Uygun)
+          📌 Proje Bilgileri (BGP 201)
         </Text>
         <Text style={[styles.infoText, { color: colors.textSecondary, fontSize: fontSizes.caption, marginTop: spacing.xs }]}>
-          • Proje: NePişirsem (Gıda İsrafını Önleyen Akıllı Kiler){"\n"}
-          • Teknoloji: React Native + TypeScript + Firebase & TheMealDB{"\n"}
-          • Ekran Sayısı: 8 Ekran (Yönergedeki en az 7 ekran şartı sağlandı){"\n"}
+          • Geliştiriciler: Arda Elibüyük (250408067) & Furkan Taşdelen (250408066){"\n"}
+          • Teknoloji: React Native + TypeScript + TheMealDB & Firebase{"\n"}
+          • Ekran Sayısı: 8 Ekran (Tarif odaklı kesintisiz kullanım){"\n"}
           • Ek Özellik: Karanlık Tema (Dark Mode) Entegrasyonu
         </Text>
       </View>
-
-      <CustomButton
-        title="Oturumu Kapat"
-        onPress={handleLogout}
-        variant="danger"
-        style={{ marginTop: spacing.lg, marginBottom: spacing.xl }}
-      />
     </ScrollView>
   );
 }
@@ -106,9 +111,6 @@ const styles = StyleSheet.create({
   profileCard: {
     alignItems: 'center',
     borderWidth: 1,
-  },
-  userName: {
-    fontWeight: '800',
   },
   userEmail: {
     fontWeight: '500',
@@ -125,6 +127,7 @@ const styles = StyleSheet.create({
   statNum: {
     fontWeight: '800',
   },
+  actionsCard: {},
   settingsCard: {
     borderWidth: 1,
   },

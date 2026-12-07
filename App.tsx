@@ -2,6 +2,7 @@ import React from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { PantryProvider } from './src/context/PantryContext';
 import AppNavigator from './src/navigation/AppNavigator';
 
 function Main() {
@@ -19,7 +20,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <Main />
+        <PantryProvider>
+          <Main />
+        </PantryProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

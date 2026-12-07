@@ -3,33 +3,36 @@ import { View, Text, StyleSheet, ScrollView, Image, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
+import { usePantry } from '../context/PantryContext';
 import { CustomButton } from '../components/CustomButton';
 import { Badge } from '../components/Badge';
-import { RecipeIngredient } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'RecipeDetail'>;
 
-const MOCK_INGREDIENTS: RecipeIngredient[] = [
-  { name: 'Tavuk Göğsü', measure: '500g', inPantry: true },
-  { name: 'Soya Sosu', measure: '3 yemek kaşığı', inPantry: true },
-  { name: 'Sarımsak', measure: '2 diş', inPantry: true },
-  { name: 'Biber', measure: '2 adet', inPantry: false },
-  { name: 'Susam Yağı', measure: '1 çay kaşığı', inPantry: false },
-];
-
 export default function RecipeDetailScreen({ route }: Props) {
   const { colors, spacing, fontSizes, borderRadius } = useTheme();
-  const { recipeTitle, recipeThumbnail } = route.params;
-  const [ingredients] = useState<RecipeIngredient[]>(MOCK_INGREDIENTS);
+  const { getRecipeById, addMissingIngredients, favoriteRecipeIds, toggleFavoriteRecipe } = usePantry();
+  const { recipeId, recipeTitle, recipeThumbnail } = route.params;
   const [addedToList, setAddedToList] = useState(false);
 
+  const recipe = getRecipeById(recipeId);
+  const ingredients = recipe?.ingredients ?? [];
+  const totalTime = recipe ? recipe.preparationTimeMinutes + recipe.cookingTimeMinutes : 35;
+  const servings = recipe?.servings ?? 4;
+  const difficulty = recipe?.difficulty ?? 'Kolay';
+  const instructions = recipe?.instructions ?? 'Hazırlanış adımları bulunamadı.';
+
   const missingIngredients = ingredients.filter((item) => !item.inPantry);
+  const isFavorite = favoriteRecipeIds.includes(recipeId);
 
   const handleAddMissingToShoppingList = () => {
+    const addedCount = addMissingIngredients(missingIngredients, recipeTitle);
     setAddedToList(true);
     Alert.alert(
       'Alışveriş Listesine Eklendi! 🛒',
-      `${missingIngredients.length} adet eksik malzeme alışveriş listenize başarıyla aktarıldı.`,
+      addedCount > 0
+        ? `${addedCount} adet eksik malzeme alışveriş listenize eklendi.`
+        : 'Eksik malzemeler zaten alışveriş listenizde bulunuyor.',
       [{ text: 'Tamam' }]
     );
   };
@@ -38,31 +41,39 @@ export default function RecipeDetailScreen({ route }: Props) {
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
       <Image
         source={{
-          uri: recipeThumbnail || 'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
+          uri: recipe?.thumbnail || recipeThumbnail || 'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
         }}
         style={styles.bannerImage}
         resizeMode="cover"
       />
 
       <View style={[styles.contentCard, { backgroundColor: colors.surface, borderTopLeftRadius: borderRadius.xl, borderTopRightRadius: borderRadius.xl, padding: spacing.lg }]}>
-        <Text style={[styles.title, { color: colors.text, fontSize: fontSizes.title }]}>
-          {recipeTitle}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, { color: colors.text, fontSize: fontSizes.title }]}>
+            {recipe?.title || recipeTitle}
+          </Text>
+          <CustomButton
+            title={isFavorite ? '★ Favori' : '☆ Favorile'}
+            onPress={() => toggleFavoriteRecipe(recipeId)}
+            variant={isFavorite ? 'secondary' : 'outline'}
+            size="small"
+          />
+        </View>
 
         <View style={[styles.statsRow, { borderColor: colors.border, paddingVertical: spacing.md, marginVertical: spacing.md }]}>
           <View style={styles.statItem}>
             <Text style={{ fontSize: fontSizes.subtitle }}>⏱</Text>
-            <Text style={[styles.statValue, { color: colors.text, fontSize: fontSizes.bodySmall }]}>35 dk</Text>
+            <Text style={[styles.statValue, { color: colors.text, fontSize: fontSizes.bodySmall }]}>{totalTime} dk</Text>
             <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption }}>Süre</Text>
           </View>
           <View style={styles.statItem}>
             <Text style={{ fontSize: fontSizes.subtitle }}>🍽</Text>
-            <Text style={[styles.statValue, { color: colors.text, fontSize: fontSizes.bodySmall }]}>4 Kişilik</Text>
+            <Text style={[styles.statValue, { color: colors.text, fontSize: fontSizes.bodySmall }]}>{servings} Kişilik</Text>
             <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption }}>Porsiyon</Text>
           </View>
           <View style={styles.statItem}>
             <Text style={{ fontSize: fontSizes.subtitle }}>🎯</Text>
-            <Text style={[styles.statValue, { color: colors.text, fontSize: fontSizes.bodySmall }]}>Kolay</Text>
+            <Text style={[styles.statValue, { color: colors.text, fontSize: fontSizes.bodySmall }]}>{difficulty}</Text>
             <Text style={{ color: colors.textMuted, fontSize: fontSizes.caption }}>Zorluk</Text>
           </View>
         </View>
@@ -118,10 +129,7 @@ export default function RecipeDetailScreen({ route }: Props) {
             Hazırlanış Adımları 📝
           </Text>
           <Text style={[styles.instructions, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
-            1. Tavuk göğsünü kuşbaşı büyüklüğünde doğrayıp derin bir kaseye alın.{"\n\n"}
-            2. Üzerine sarımsak, soya sosu ve baharatları ekleyip 15 dakika dinlendirin.{"\n\n"}
-            3. Geniş bir tavayı ısıtın, tavukları yüksek ateşte suyunu salıp çekene kadar soteleyin.{"\n\n"}
-            4. Sebzeleri ilave edip 5 dakika daha soteleyerek sıcak servis yapın.
+            {instructions}
           </Text>
         </View>
       </View>
@@ -140,8 +148,15 @@ const styles = StyleSheet.create({
   contentCard: {
     marginTop: -20,
   },
+  titleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   title: {
     fontWeight: '800',
+    flex: 1,
+    marginRight: 10,
   },
   statsRow: {
     flexDirection: 'row',

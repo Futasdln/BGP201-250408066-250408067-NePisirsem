@@ -1,76 +1,120 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Alert } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { TabParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
-import { CustomInput } from '../components/CustomInput';
+import { usePantry } from '../context/PantryContext';
+import { CustomInput, CustomInputRef } from '../components/CustomInput';
 import { CustomButton } from '../components/CustomButton';
 import { PantryItemRow } from '../components/PantryItemRow';
+import { CategoryChip } from '../components/CategoryChip';
 import { EmptyState } from '../components/EmptyState';
-import { PantryItem } from '../types';
+import { validatePantryForm } from '../utils/validation';
 
-const INITIAL_PANTRY: PantryItem[] = [
-  { id: '1', name: 'Tavuk Göğsü', amount: '500g', category: 'Et & Tavuk', addedAt: '2026-11-20' },
-  { id: '2', name: 'Makarna', amount: '1 Paket', category: 'Kuru Gıda', addedAt: '2026-11-21' },
-  { id: '3', name: 'Sarımsak', amount: '3 Diş', category: 'Sebze', addedAt: '2026-11-22' },
-  { id: '4', name: 'Soya Sosu', amount: '1 Şişe', category: 'Soslar', addedAt: '2026-11-19' },
-  { id: '5', name: 'Kırmızı Mercimek', amount: '1 Su Bardağı', category: 'Kuru Gıda', addedAt: '2026-11-23' },
-];
+const PANTRY_CATEGORIES = ['Genel', 'Sebze', 'Et & Tavuk', 'Kuru Gıda', 'Soslar'];
 
 export default function PantryScreen() {
   const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
-  const { colors, spacing, fontSizes, borderRadius } = useTheme();
-  const [items, setItems] = useState<PantryItem[]>(INITIAL_PANTRY);
+  const { colors, spacing, fontSizes, borderRadius, shadows } = useTheme();
+  const { pantryItems, addPantryItem, deletePantryItem } = usePantry();
+  const amountInputRef = useRef<CustomInputRef>(null);
+
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('Genel');
+  const [errors, setErrors] = useState<{ name?: string; amount?: string }>({});
 
   const handleAddItem = () => {
-    if (!name.trim()) {
-      Alert.alert('Uyarı', 'Lütfen malzeme adını giriniz.');
+    Keyboard.dismiss();
+    const result = validatePantryForm(name, amount);
+    if (!result.isValid) {
+      setErrors(result.errors);
       return;
     }
-    const newItem: PantryItem = {
-      id: Date.now().toString(),
-      name: name.trim(),
-      amount: amount.trim() || '1 Adet',
-      category: 'Genel',
-      addedAt: new Date().toISOString().split('T')[0],
-    };
-    setItems((prev) => [newItem, ...prev]);
+    setErrors({});
+    addPantryItem(name, amount, selectedCategory);
     setName('');
     setAmount('');
   };
 
-  const handleDeleteItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <FlatList
-        data={items}
+        data={pantryItems}
         keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
-          <PantryItemRow item={item} onDelete={handleDeleteItem} />
+          <PantryItemRow item={item} onDelete={deletePantryItem} />
         )}
         contentContainerStyle={{ padding: spacing.md }}
         ListHeaderComponent={
           <View style={{ marginBottom: spacing.md }}>
-            <View style={[styles.addCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: borderRadius.lg, padding: spacing.md }]}>
+            <View
+              style={[
+                styles.addCard,
+                shadows.sm,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                  borderRadius: borderRadius.lg,
+                  padding: spacing.md,
+                },
+              ]}
+            >
               <Text style={[styles.addTitle, { color: colors.text, fontSize: fontSizes.subtitle, marginBottom: spacing.sm }]}>
                 Kilere Malzeme Ekle 🥫
               </Text>
               <CustomInput
                 placeholder="Malzeme Adı (Örn: Domates)"
                 value={name}
-                onChangeText={setName}
+                onChangeText={(text) => {
+                  setName(text);
+                  if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                }}
+                returnKeyType="next"
+                onSubmitEditing={() => amountInputRef.current?.focus()}
+                error={errors.name}
               />
               <CustomInput
+                ref={amountInputRef}
                 placeholder="Miktar (Örn: 2 Adet, 500g)"
                 value={amount}
-                onChangeText={setAmount}
+                onChangeText={(text) => {
+                  setAmount(text);
+                  if (errors.amount) setErrors((prev) => ({ ...prev, amount: undefined }));
+                }}
+                returnKeyType="done"
+                onSubmitEditing={handleAddItem}
+                error={errors.amount}
               />
+
+              <FlatList
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                data={PANTRY_CATEGORIES}
+                keyExtractor={(cat) => cat}
+                style={{ marginBottom: spacing.md }}
+                renderItem={({ item }) => (
+                  <CategoryChip
+                    label={item}
+                    isSelected={selectedCategory === item}
+                    onPress={() => setSelectedCategory(item)}
+                  />
+                )}
+              />
+
               <CustomButton
                 title="+ Malzemeyi Ekle"
                 onPress={handleAddItem}
@@ -80,7 +124,7 @@ export default function PantryScreen() {
 
             <View style={[styles.summaryRow, { marginTop: spacing.md, marginBottom: spacing.xs }]}>
               <Text style={[styles.summaryLabel, { color: colors.textSecondary, fontSize: fontSizes.bodySmall }]}>
-                MEVCUT MALZEMELER ({items.length})
+                MEVCUT MALZEMELER ({pantryItems.length})
               </Text>
               <CustomButton
                 title="Tarif Eşleştir ⚡"
@@ -99,7 +143,7 @@ export default function PantryScreen() {
           />
         }
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -120,10 +164,5 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontWeight: '700',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 30,
   },
 });

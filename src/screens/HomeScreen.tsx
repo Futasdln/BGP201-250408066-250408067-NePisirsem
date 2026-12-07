@@ -4,81 +4,20 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../context/ThemeContext';
+import { usePantry } from '../context/PantryContext';
 import { RecipeCard } from '../components/RecipeCard';
 import { SearchBar } from '../components/SearchBar';
 import { CategoryChip } from '../components/CategoryChip';
 import { EmptyState } from '../components/EmptyState';
 import { BrandLogo } from '../components/BrandLogo';
-import { Recipe } from '../types';
+import { CustomButton } from '../components/CustomButton';
 
-const MOCK_RECIPES: Recipe[] = [
-  {
-    id: '52772',
-    title: 'Teriyaki Tavuk & Sebze',
-    category: 'Tavuk',
-    area: 'Japon',
-    instructions: 'Tavuk göğsünü doğrayın. Soya sosu ve sarımsak ile marine edin. Sebzeleri soteleyip tavuğu ekleyin.',
-    thumbnail: 'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
-    ingredients: [
-      { name: 'Tavuk Göğsü', measure: '500g', inPantry: true },
-      { name: 'Soya Sosu', measure: '3 yemek kaşığı', inPantry: true },
-      { name: 'Sarımsak', measure: '2 diş', inPantry: true },
-      { name: 'Biber', measure: '2 adet', inPantry: false },
-    ],
-    preparationTimeMinutes: 15,
-    cookingTimeMinutes: 20,
-    servings: 4,
-    difficulty: 'Kolay',
-    matchPercentage: 75,
-    missingIngredientsCount: 1,
-  },
-  {
-    id: '52804',
-    title: 'Kremalı Mantarlı Makarna',
-    category: 'Makarna',
-    area: 'İtalyan',
-    instructions: 'Makarnayı haşlayın. Mantarları tereyağında soteleyip krema ekleyin. Makarnayla harmanlayın.',
-    thumbnail: 'https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg',
-    ingredients: [
-      { name: 'Makarna', measure: '1 paket', inPantry: true },
-      { name: 'Mantar', measure: '300g', inPantry: true },
-      { name: 'Krema', measure: '200ml', inPantry: true },
-      { name: 'Kaşar Peyniri', measure: '100g', inPantry: true },
-    ],
-    preparationTimeMinutes: 10,
-    cookingTimeMinutes: 15,
-    servings: 3,
-    difficulty: 'Kolay',
-    matchPercentage: 100,
-    missingIngredientsCount: 0,
-  },
-  {
-    id: '52977',
-    title: 'Geleneksel Mercimek Çorbası',
-    category: 'Çorba',
-    area: 'Türk',
-    instructions: 'Mercimek, soğan, havuç ve patatesi haşlayın. Blenderdan geçirip tereyağlı nane sosu dökün.',
-    thumbnail: 'https://www.themealdb.com/images/media/meals/7n8su21699013057.jpg',
-    ingredients: [
-      { name: 'Kırmızı Mercimek', measure: '1 su bardağı', inPantry: true },
-      { name: 'Soğan', measure: '1 adet', inPantry: true },
-      { name: 'Havuç', measure: '1 adet', inPantry: false },
-      { name: 'Tereyağı', measure: '1 yemek kaşığı', inPantry: true },
-    ],
-    preparationTimeMinutes: 10,
-    cookingTimeMinutes: 25,
-    servings: 4,
-    difficulty: 'Kolay',
-    matchPercentage: 75,
-    missingIngredientsCount: 1,
-  },
-];
-
-const CATEGORIES = ['Tümü', 'Tavuk', 'Makarna', 'Çorba', 'Tatlı', 'Sebze'];
+const CATEGORIES = ['Tümü', 'Kahvaltı', 'Çorba', 'Tavuk', 'Makarna', 'Sebze', 'Tatlı'];
 
 export default function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { colors, spacing, fontSizes, borderRadius } = useTheme();
+  const { getSortedRecipes } = usePantry();
   const [selectedCategory, setSelectedCategory] = useState('Tümü');
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -87,10 +26,10 @@ export default function HomeScreen() {
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
-    }, 1000);
+    }, 800);
   };
 
-  const filteredRecipes = MOCK_RECIPES.filter((recipe) => {
+  const filteredRecipes = getSortedRecipes().filter((recipe) => {
     const matchesCat = selectedCategory === 'Tümü' || recipe.category === selectedCategory;
     const matchesSearch = recipe.title.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesSearch;
@@ -140,6 +79,23 @@ export default function HomeScreen() {
                     Kilerinizdeki malzemelere göre eşleşen tarifler aşağıda listelendi.
                   </Text>
                 </View>
+              </View>
+
+              <View style={[styles.quickActionsRow, { marginTop: spacing.md }]}>
+                <CustomButton
+                  title="+ Tarif Ekle"
+                  onPress={() => navigation.navigate('AddRecipe')}
+                  variant="primary"
+                  size="small"
+                  style={styles.quickActionBtn}
+                />
+                <CustomButton
+                  title="★ Favorilerim"
+                  onPress={() => navigation.navigate('Favorites')}
+                  variant="secondary"
+                  size="small"
+                  style={styles.quickActionBtn}
+                />
               </View>
             </View>
 
@@ -203,5 +159,12 @@ const styles = StyleSheet.create({
   },
   welcomeSub: {
     lineHeight: 20,
+  },
+  quickActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  quickActionBtn: {
+    flex: 1,
   },
 });
