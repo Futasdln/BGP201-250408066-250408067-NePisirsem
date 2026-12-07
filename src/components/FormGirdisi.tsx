@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
     marginBottom: BOSLUKLAR.kucuk,
   },
   girdi: {
+    backgroundColor: RENKLER.girdiArkaPlan,
     borderWidth: 1,
     borderColor: RENKLER.kenarlik,
     borderRadius: KOSE_YARICAPI,

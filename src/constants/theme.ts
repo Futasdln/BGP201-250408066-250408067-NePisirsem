@@ -1,18 +1,24 @@
+// Renk paleti logodan alındı
 export const RENKLER = {
-  anaRenk: '#E67E22',
-  arkaPlan: '#FFFFFF',
-  kart: '#FFF7F0',
-  kenarlik: '#DDDDDD',
-  yazi: '#222222',
-  soluk: '#888888',
+  anaRenk: '#F4733D',
+  anaRenkAcik: '#FFF0E8',
+  ikincil: '#335D76',
+  arkaPlan: '#FAF8F6',
+  kart: '#FFFFFF',
+  girdiArkaPlan: '#F7F5F2',
+  kenarlik: '#E8E4DF',
+  yazi: '#1E3342',
+  soluk: '#6B8291',
   beyaz: '#FFFFFF',
-  hata: '#D32F2F',
-  basari: '#2E7D32',
+  hata: '#E53E3E',
+  basari: '#2E9D68',
+  uyari: '#D98A06',
 };
 
 export const YAZI_BOYUTLARI = {
   kucuk: 12,
   normal: 16,
+  altBaslik: 18,
   baslik: 24,
 };
 
@@ -22,4 +28,5 @@ export const BOSLUKLAR = {
   buyuk: 24,
 };
 
-export const KOSE_YARICAPI = 8;
+export const KOSE_YARICAPI = 12;
+export const TAM_YUVARLAK = 999;
