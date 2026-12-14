@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { BOSLUKLAR, KOSE_YARICAPI, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { BOSLUKLAR, KOSE_YARICAPI, YAZI_BOYUTLARI } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 type AramaKutusuProps = {
   deger: string;
@@ -7,21 +8,28 @@ type AramaKutusuProps = {
 };
 
 export default function AramaKutusu({ deger, onDegistir }: AramaKutusuProps) {
+  const { renkler } = useTheme();
+
   return (
-    <View style={styles.kapsayici}>
+    <View
+      style={[
+        styles.kapsayici,
+        { backgroundColor: renkler.girdiArkaPlan, borderColor: renkler.kenarlik },
+      ]}
+    >
       <Text>🔍</Text>
       <TextInput
-        style={styles.girdi}
+        style={[styles.girdi, { color: renkler.yazi }]}
         value={deger}
         onChangeText={onDegistir}
         placeholder="Tarif ara (İngilizce, örn. chicken)"
-        placeholderTextColor={RENKLER.soluk}
+        placeholderTextColor={renkler.soluk}
         autoCapitalize="none"
         returnKeyType="search"
       />
       {deger ? (
         <Pressable onPress={() => onDegistir('')} hitSlop={10}>
-          <Text style={styles.temizle}>✕</Text>
+          <Text style={[styles.temizle, { color: renkler.soluk }]}>✕</Text>
         </Pressable>
       ) : null}
     </View>
@@ -33,20 +41,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: BOSLUKLAR.kucuk,
-    backgroundColor: RENKLER.girdiArkaPlan,
     borderWidth: 1,
-    borderColor: RENKLER.kenarlik,
     borderRadius: KOSE_YARICAPI,
     paddingHorizontal: BOSLUKLAR.orta,
   },
   girdi: {
     flex: 1,
     paddingVertical: BOSLUKLAR.orta,
-    color: RENKLER.yazi,
     fontSize: YAZI_BOYUTLARI.normal,
   },
   temizle: {
-    color: RENKLER.soluk,
     fontSize: YAZI_BOYUTLARI.normal,
   },
 });

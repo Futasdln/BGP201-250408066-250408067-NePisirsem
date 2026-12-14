@@ -3,11 +3,13 @@ import { StyleSheet, Text, TextInputInstance } from 'react-native';
 import Buton from '../components/Buton';
 import FormAlani from '../components/FormAlani';
 import FormGirdisi from '../components/FormGirdisi';
-import { BOSLUKLAR, RENKLER } from '../constants/theme';
+import { BOSLUKLAR } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { malzemeEkle } from '../services/kiler';
 import { hataVarMi, malzemeFormunuDogrula, MalzemeHatalari } from '../utils/validation';
 
 export default function MalzemeEkleEkrani() {
+  const { renkler } = useTheme();
   const [ad, setAd] = useState('');
   const [miktar, setMiktar] = useState('');
   const [tarih, setTarih] = useState('');
@@ -77,8 +79,8 @@ export default function MalzemeEkleEkrani() {
         onSubmitEditing={kaydetButonunaBasildi}
       />
 
-      {basariMesaji ? <Text style={styles.basari}>{basariMesaji}</Text> : null}
-      {genelHata ? <Text style={styles.genelHata}>{genelHata}</Text> : null}
+      {basariMesaji ? <Text style={[styles.basari, { color: renkler.basari }]}>{basariMesaji}</Text> : null}
+      {genelHata ? <Text style={[styles.genelHata, { color: renkler.hata }]}>{genelHata}</Text> : null}
       <Buton baslik="Kilere Ekle" onPress={kaydetButonunaBasildi} yukleniyor={yukleniyor} />
     </FormAlani>
   );
@@ -86,12 +88,10 @@ export default function MalzemeEkleEkrani() {
 
 const styles = StyleSheet.create({
   basari: {
-    color: RENKLER.basari,
     textAlign: 'center',
     marginBottom: BOSLUKLAR.orta,
   },
   genelHata: {
-    color: RENKLER.hata,
     textAlign: 'center',
     marginBottom: BOSLUKLAR.orta,
   },

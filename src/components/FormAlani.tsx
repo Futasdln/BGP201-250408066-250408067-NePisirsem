@@ -1,15 +1,18 @@
 import { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
-import { BOSLUKLAR, RENKLER } from '../constants/theme';
+import { BOSLUKLAR } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 type FormAlaniProps = {
   children: ReactNode;
 };
 
 export default function FormAlani({ children }: FormAlaniProps) {
+  const { renkler } = useTheme();
+
   return (
     <KeyboardAvoidingView
-      style={styles.kapsayici}
+      style={[styles.kapsayici, { backgroundColor: renkler.arkaPlan }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={styles.icerik} keyboardShouldPersistTaps="handled">
@@ -22,7 +25,6 @@ export default function FormAlani({ children }: FormAlaniProps) {
 const styles = StyleSheet.create({
   kapsayici: {
     flex: 1,
-    backgroundColor: RENKLER.arkaPlan,
   },
   icerik: {
     flexGrow: 1,

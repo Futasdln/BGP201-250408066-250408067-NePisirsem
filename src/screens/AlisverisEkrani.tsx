@@ -9,12 +9,14 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Alert } from 'react-native';
 import BosDurum from '../components/BosDurum';
 import Buton from '../components/Buton';
 import FormGirdisi from '../components/FormGirdisi';
 import { BOSLUKLAR, KOSE_YARICAPI, YAZI_BOYUTLARI } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useUygulama } from '../context/UygulamaContext';
+import { malzemeEkle } from '../services/kiler';
 import { alisverisFormunuDogrula, hataVarMi } from '../utils/validation';
 
 export default function AlisverisEkrani() {
@@ -43,6 +45,31 @@ export default function AlisverisEkrani() {
   }
 
   const kalanSayisi = alisverisListesi.filter((oge) => !oge.alindiMi).length;
+  const tamamlananSayisi = alisverisListesi.length - kalanSayisi;
+  const [aktariliyor, setAktariliyor] = useState(false);
+
+  const alinanlariKilereAktar = async () => {
+    const alinanlar = alisverisListesi.filter((oge) => oge.alindiMi);
+    if (alinanlar.length === 0 || aktariliyor) {
+      return;
+    }
+
+    setAktariliyor(true);
+    try {
+      await Promise.all(
+        alinanlar.map((oge) => malzemeEkle({ ad: oge.ad, miktar: '1 Adet' }))
+      );
+      tamamlananlariTemizle();
+      Alert.alert(
+        'Kilere Aktarıldı',
+        `${alinanlar.length} malzeme kilerinize eklendi. Tarif eşleşmeleriniz güncellendi.`
+      );
+    } catch {
+      Alert.alert('Hata', 'Malzemeler kilere aktarılırken bir sorun oluştu.');
+    } finally {
+      setAktariliyor(false);
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -87,6 +114,13 @@ export default function AlisverisEkrani() {
                 </Text>
               </Pressable>
             </View>
+            {tamamlananSayisi > 0 ? (
+              <Buton
+                baslik={`Alınanları Kilere Aktar (${tamamlananSayisi})`}
+                onPress={alinanlariKilereAktar}
+                yukleniyor={aktariliyor}
+              />
+            ) : null}
           </View>
         }
         renderItem={({ item }) => (

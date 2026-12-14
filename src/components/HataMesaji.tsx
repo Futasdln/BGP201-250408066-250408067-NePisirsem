@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { BOSLUKLAR, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { BOSLUKLAR, YAZI_BOYUTLARI } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import Buton from './Buton';
 
 type HataMesajiProps = {
@@ -8,9 +9,11 @@ type HataMesajiProps = {
 };
 
 export default function HataMesaji({ mesaj, tekrarDene }: HataMesajiProps) {
+  const { renkler } = useTheme();
+
   return (
-    <View style={styles.kapsayici}>
-      <Text style={styles.mesaj}>{mesaj}</Text>
+    <View style={[styles.kapsayici, { backgroundColor: renkler.arkaPlan }]}>
+      <Text style={[styles.mesaj, { color: renkler.hata }]}>{mesaj}</Text>
       <Buton baslik="Tekrar Dene" onPress={tekrarDene} />
     </View>
   );
@@ -21,10 +24,8 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: BOSLUKLAR.buyuk,
-    backgroundColor: RENKLER.arkaPlan,
   },
   mesaj: {
-    color: RENKLER.hata,
     fontSize: YAZI_BOYUTLARI.normal,
     textAlign: 'center',
     marginBottom: BOSLUKLAR.orta,

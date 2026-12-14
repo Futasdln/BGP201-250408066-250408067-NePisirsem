@@ -4,7 +4,8 @@ import { StyleSheet, Text, TextInputInstance } from 'react-native';
 import Buton from '../components/Buton';
 import FormAlani from '../components/FormAlani';
 import FormGirdisi from '../components/FormGirdisi';
-import { BOSLUKLAR, RENKLER } from '../constants/theme';
+import { BOSLUKLAR } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
 import { StackParametreleri } from '../navigation/types';
 import { hataVarMi, kayitFormunuDogrula, KayitHatalari } from '../utils/validation';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<StackParametreleri, 'Kayit'>;
 
 export default function KayitEkrani({ navigation }: Props) {
   const { kayitOl } = useAuth();
+  const { renkler } = useTheme();
   const [ad, setAd] = useState('');
   const [email, setEmail] = useState('');
   const [sifre, setSifre] = useState('');
@@ -85,7 +87,7 @@ export default function KayitEkrani({ navigation }: Props) {
         onSubmitEditing={kayitButonunaBasildi}
       />
 
-      {genelHata ? <Text style={styles.genelHata}>{genelHata}</Text> : null}
+      {genelHata ? <Text style={[styles.genelHata, { color: renkler.hata }]}>{genelHata}</Text> : null}
       <Buton baslik="Kayıt Ol" onPress={kayitButonunaBasildi} yukleniyor={yukleniyor} />
     </FormAlani>
   );
@@ -93,7 +95,6 @@ export default function KayitEkrani({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   genelHata: {
-    color: RENKLER.hata,
     textAlign: 'center',
     marginBottom: BOSLUKLAR.orta,
   },

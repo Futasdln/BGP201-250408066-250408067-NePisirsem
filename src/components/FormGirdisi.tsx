@@ -1,6 +1,7 @@
 import { Ref } from 'react';
 import { StyleSheet, Text, TextInput, TextInputInstance, TextInputProps, View } from 'react-native';
-import { BOSLUKLAR, KOSE_YARICAPI, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { BOSLUKLAR, KOSE_YARICAPI, YAZI_BOYUTLARI } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 type FormGirdisiProps = TextInputProps & {
   etiket: string;
@@ -8,16 +9,26 @@ type FormGirdisiProps = TextInputProps & {
   ref?: Ref<TextInputInstance>;
 };
 
-export default function FormGirdisi({ etiket, hata, ...girdiOzellikleri }: FormGirdisiProps) {
+export default function FormGirdisi({ etiket, hata, style, ...girdiOzellikleri }: FormGirdisiProps) {
+  const { renkler } = useTheme();
+
   return (
     <View style={styles.kapsayici}>
-      <Text style={styles.etiket}>{etiket}</Text>
+      <Text style={[styles.etiket, { color: renkler.yazi }]}>{etiket}</Text>
       <TextInput
-        style={[styles.girdi, hata ? styles.hataliGirdi : null]}
-        placeholderTextColor={RENKLER.soluk}
+        style={[
+          styles.girdi,
+          {
+            backgroundColor: renkler.girdiArkaPlan,
+            borderColor: hata ? renkler.hata : renkler.kenarlik,
+            color: renkler.yazi,
+          },
+          style,
+        ]}
+        placeholderTextColor={renkler.soluk}
         {...girdiOzellikleri}
       />
-      {hata ? <Text style={styles.hata}>{hata}</Text> : null}
+      {hata ? <Text style={[styles.hata, { color: renkler.hata }]}>{hata}</Text> : null}
     </View>
   );
 }
@@ -27,24 +38,16 @@ const styles = StyleSheet.create({
     marginBottom: BOSLUKLAR.orta,
   },
   etiket: {
-    color: RENKLER.yazi,
     fontSize: YAZI_BOYUTLARI.normal,
     marginBottom: BOSLUKLAR.kucuk,
   },
   girdi: {
-    backgroundColor: RENKLER.girdiArkaPlan,
     borderWidth: 1,
-    borderColor: RENKLER.kenarlik,
     borderRadius: KOSE_YARICAPI,
     padding: BOSLUKLAR.orta,
     fontSize: YAZI_BOYUTLARI.normal,
-    color: RENKLER.yazi,
-  },
-  hataliGirdi: {
-    borderColor: RENKLER.hata,
   },
   hata: {
-    color: RENKLER.hata,
     fontSize: YAZI_BOYUTLARI.kucuk,
     marginTop: BOSLUKLAR.kucuk,
   },
