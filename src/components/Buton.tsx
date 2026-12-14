@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { BOSLUKLAR, KOSE_YARICAPI, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { BOSLUKLAR, KOSE_YARICAPI, YAZI_BOYUTLARI } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 type ButonProps = {
   baslik: string;
@@ -8,12 +9,21 @@ type ButonProps = {
 };
 
 export default function Buton({ baslik, onPress, yukleniyor = false }: ButonProps) {
+  const { renkler } = useTheme();
+
   return (
-    <Pressable style={styles.buton} onPress={onPress} disabled={yukleniyor}>
+    <Pressable
+      style={({ pressed }) => [
+        styles.buton,
+        { backgroundColor: renkler.anaRenk, opacity: pressed || yukleniyor ? 0.8 : 1 },
+      ]}
+      onPress={onPress}
+      disabled={yukleniyor}
+    >
       {yukleniyor ? (
-        <ActivityIndicator color={RENKLER.beyaz} />
+        <ActivityIndicator color={renkler.beyaz} />
       ) : (
-        <Text style={styles.yazi}>{baslik}</Text>
+        <Text style={[styles.yazi, { color: renkler.beyaz }]}>{baslik}</Text>
       )}
     </Pressable>
   );
@@ -21,13 +31,11 @@ export default function Buton({ baslik, onPress, yukleniyor = false }: ButonProp
 
 const styles = StyleSheet.create({
   buton: {
-    backgroundColor: RENKLER.anaRenk,
     borderRadius: KOSE_YARICAPI,
     padding: BOSLUKLAR.orta,
     alignItems: 'center',
   },
   yazi: {
-    color: RENKLER.beyaz,
     fontSize: YAZI_BOYUTLARI.normal,
     fontWeight: 'bold',
   },

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import {
   FlatList,
@@ -7,20 +8,35 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BosDurum from '../components/BosDurum';
-import Buton from '../components/Buton';
-import FormGirdisi from '../components/FormGirdisi';
-import { BOSLUKLAR, KOSE_YARICAPI, YAZI_BOYUTLARI } from '../constants/theme';
+import KilereEkleSecimi from '../components/KilereEkleSecimi';
+import {
+  BOSLUKLAR,
+  GOLGE,
+  KOSE_YARICAPI,
+  TAM_YUVARLAK,
+  YAZI_BOYUTLARI,
+  YAZI_TIPLERI,
+} from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useUygulama } from '../context/UygulamaContext';
+import { useAuth } from '../hooks/useAuth';
+import { malzemeEkle } from '../services/kiler';
+import { AlisverisOgesi } from '../types';
+import { gunSonrasi } from '../utils/tarih';
 import { alisverisFormunuDogrula, hataVarMi } from '../utils/validation';
 
 export default function AlisverisEkrani() {
   const { renkler } = useTheme();
+  const { kullanici } = useAuth();
+  const ustBosluk = useSafeAreaInsets().top;
   const {
     alisverisListesi,
+    hata,
     alisverisEkle,
     alisverisDurumDegistir,
     alisverisSil,
@@ -29,6 +45,9 @@ export default function AlisverisEkrani() {
 
   const [yeniUrun, setYeniUrun] = useState('');
   const [hataMesaji, setHataMesaji] = useState<string | undefined>(undefined);
+  const [kilereEklenecek, setKilereEklenecek] = useState<string | null>(null);
+  const [ekleniyor, setEkleniyor] = useState(false);
+  const [bilgi, setBilgi] = useState('');
 
   function urunEkle() {
     Keyboard.dismiss();
@@ -42,6 +61,26 @@ export default function AlisverisEkrani() {
     setYeniUrun('');
   }
 
+  // Ürün "alındı" yapılınca giriş yapmış kullanıcıya kilere eklemek isteyip istemediği sorulur
+  function durumuDegistir(oge: AlisverisOgesi) {
+    alisverisDurumDegistir(oge.id);
+    setBilgi('');
+    if (!oge.alindiMi && kullanici) setKilereEklenecek(oge.ad);
+  }
+
+  async function kilereEkle(miktar: string, gun: number) {
+    if (!kilereEklenecek) return;
+    setEkleniyor(true);
+    try {
+      await malzemeEkle({ ad: kilereEklenecek, miktar, sonKullanmaTarihi: gunSonrasi(gun) });
+      setBilgi(`${kilereEklenecek} kilere eklendi, ${gun} gün sonra bitecek.`);
+    } catch {
+      setBilgi('Kilere eklenemedi, tekrar dene.');
+    }
+    setEkleniyor(false);
+    setKilereEklenecek(null);
+  }
+
   const kalanSayisi = alisverisListesi.filter((oge) => !oge.alindiMi).length;
 
   return (
@@ -53,18 +92,24 @@ export default function AlisverisEkrani() {
         data={alisverisListesi}
         keyExtractor={(oge) => oge.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.liste}
+        contentContainerStyle={[styles.liste, { paddingTop: ustBosluk + BOSLUKLAR.orta }]}
         ListHeaderComponent={
           <View style={styles.ustBlok}>
+            <Text style={[styles.baslik, { color: renkler.yazi }]}>Alışveriş{'\n'}listem</Text>
+            <Text style={[styles.altBaslik, { color: renkler.soluk }]}>
+              {kalanSayisi > 0 ? `${kalanSayisi} ürün alınacak` : 'Alınacak ürün yok'}
+            </Text>
+
             <View
               style={[
-                styles.ekleKarti,
-                { backgroundColor: renkler.kart, borderColor: renkler.kenarlik },
+                styles.ekleSatiri,
+                { backgroundColor: renkler.kart, borderColor: hataMesaji ? renkler.hata : renkler.kenarlik },
               ]}
             >
-              <FormGirdisi
-                etiket="Alışveriş Listeme Ekle 🛒"
-                placeholder="Örn: Süt, Domates, Zeytinyağı"
+              <TextInput
+                style={[styles.girdi, { color: renkler.yazi }]}
+                placeholder="Süt, domates, zeytinyağı..."
+                placeholderTextColor={renkler.soluk}
                 value={yeniUrun}
                 onChangeText={(metin) => {
                   setYeniUrun(metin);
@@ -72,32 +117,32 @@ export default function AlisverisEkrani() {
                 }}
                 returnKeyType="done"
                 onSubmitEditing={urunEkle}
-                hata={hataMesaji}
               />
-              <Buton baslik="+ Listeye Ekle" onPress={urunEkle} />
-            </View>
-
-            <View style={styles.ozetSatiri}>
-              <Text style={[styles.ozetYazi, { color: renkler.soluk }]}>
-                ALINACAKLAR ({kalanSayisi} / {alisverisListesi.length})
-              </Text>
-              <Pressable onPress={tamamlananlariTemizle}>
-                <Text style={[styles.temizleYazi, { color: renkler.anaRenk }]}>
-                  Tamamlananları Sil
-                </Text>
+              <Pressable onPress={urunEkle} style={[styles.ekleButonu, { backgroundColor: renkler.anaRenk }]}>
+                <Ionicons name="add" size={24} color={renkler.beyaz} />
               </Pressable>
             </View>
+            {hataMesaji ? <Text style={[styles.mesaj, { color: renkler.hata }]}>{hataMesaji}</Text> : null}
+            {hata ? <Text style={[styles.mesaj, { color: renkler.hata }]}>{hata}</Text> : null}
+            {bilgi ? <Text style={[styles.mesaj, { color: renkler.basari }]}>{bilgi}</Text> : null}
+
+            {alisverisListesi.some((oge) => oge.alindiMi) ? (
+              <Pressable onPress={tamamlananlariTemizle} style={styles.temizle}>
+                <Text style={[styles.temizleYazi, { color: renkler.anaRenk }]}>Alınanları listeden sil</Text>
+              </Pressable>
+            ) : null}
           </View>
         }
         renderItem={({ item }) => (
           <View
             style={[
               styles.satir,
-              { backgroundColor: renkler.kart, borderColor: renkler.kenarlik },
+              GOLGE,
+              { backgroundColor: renkler.kart, borderColor: renkler.kenarlik, opacity: item.alindiMi ? 0.6 : 1 },
             ]}
           >
             <Pressable
-              onPress={() => alisverisDurumDegistir(item.id)}
+              onPress={() => durumuDegistir(item)}
               style={[
                 styles.onayKutusu,
                 {
@@ -106,31 +151,37 @@ export default function AlisverisEkrani() {
                 },
               ]}
             >
-              {item.alindiMi ? <Text style={styles.tik}>✓</Text> : null}
+              {item.alindiMi ? <Ionicons name="checkmark" size={16} color={renkler.beyaz} /> : null}
             </Pressable>
-
             <Text
               style={[
                 styles.urunAdi,
-                { color: item.alindiMi ? renkler.soluk : renkler.yazi },
+                { color: renkler.yazi },
                 item.alindiMi ? styles.ustuCizili : null,
               ]}
             >
               {item.ad}
             </Text>
-
-            <Pressable onPress={() => alisverisSil(item.id)} style={styles.silButonu}>
-              <Text style={[styles.silYazi, { color: renkler.hata }]}>Sil</Text>
+            <Pressable onPress={() => alisverisSil(item.id)} hitSlop={10}>
+              <Ionicons name="trash-outline" size={20} color={renkler.soluk} />
             </Pressable>
           </View>
         )}
         ListEmptyComponent={
           <BosDurum
-            simge="🎉"
-            baslik="Alışveriş listen tertemiz"
-            aciklama="Tarif detaylarından eksik malzemeleri ekleyebilir veya yukarıdan yeni ürün yazabilirsin."
+            simge="basket-outline"
+            baslik="Sepetin boş"
+            aciklama="Tarif detayından eksik malzemeleri ekleyebilir ya da yukarıdan yeni ürün yazabilirsin."
           />
         }
+      />
+
+      <KilereEkleSecimi
+        key={kilereEklenecek ?? 'kapali'}
+        urunAdi={kilereEklenecek}
+        yukleniyor={ekleniyor}
+        onEkle={kilereEkle}
+        onVazgec={() => setKilereEklenecek(null)}
       />
     </KeyboardAvoidingView>
   );
@@ -141,51 +192,72 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   liste: {
-    padding: BOSLUKLAR.orta,
+    padding: BOSLUKLAR.orta + 4,
+    paddingBottom: BOSLUKLAR.buyuk * 2,
   },
   ustBlok: {
     marginBottom: BOSLUKLAR.orta,
   },
-  ekleKarti: {
-    borderWidth: 1,
-    borderRadius: KOSE_YARICAPI,
-    padding: BOSLUKLAR.orta,
+  baslik: {
+    fontFamily: YAZI_TIPLERI.baslik,
+    fontSize: YAZI_BOYUTLARI.buyukBaslik + 8,
+    lineHeight: 44,
   },
-  ozetSatiri: {
+  altBaslik: {
+    fontSize: YAZI_BOYUTLARI.normal - 1,
+    marginTop: 4,
+    marginBottom: BOSLUKLAR.orta,
+  },
+  ekleSatiri: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: TAM_YUVARLAK,
+    paddingLeft: BOSLUKLAR.orta + 2,
+    paddingRight: 6,
+    paddingVertical: 6,
+  },
+  girdi: {
+    flex: 1,
+    fontSize: YAZI_BOYUTLARI.normal,
+    paddingVertical: 8,
+  },
+  ekleButonu: {
+    width: 40,
+    height: 40,
+    borderRadius: TAM_YUVARLAK,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mesaj: {
+    fontSize: YAZI_BOYUTLARI.kucuk + 1,
+    marginTop: BOSLUKLAR.kucuk,
+    marginLeft: BOSLUKLAR.kucuk,
+  },
+  temizle: {
+    alignSelf: 'flex-end',
     marginTop: BOSLUKLAR.orta,
   },
-  ozetYazi: {
-    fontSize: YAZI_BOYUTLARI.kucuk,
-    fontWeight: 'bold',
-  },
   temizleYazi: {
-    fontSize: YAZI_BOYUTLARI.kucuk,
+    fontSize: YAZI_BOYUTLARI.kucuk + 1,
     fontWeight: 'bold',
   },
   satir: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: KOSE_YARICAPI,
+    borderRadius: KOSE_YARICAPI + 4,
     padding: BOSLUKLAR.orta,
-    marginBottom: BOSLUKLAR.kucuk,
+    marginBottom: BOSLUKLAR.kucuk + 2,
   },
   onayKutusu: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
+    width: 26,
+    height: 26,
+    borderRadius: TAM_YUVARLAK,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: BOSLUKLAR.orta,
-  },
-  tik: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 13,
   },
   urunAdi: {
     flex: 1,
@@ -194,13 +266,5 @@ const styles = StyleSheet.create({
   },
   ustuCizili: {
     textDecorationLine: 'line-through',
-  },
-  silButonu: {
-    paddingHorizontal: BOSLUKLAR.kucuk,
-    paddingVertical: 4,
-  },
-  silYazi: {
-    fontSize: YAZI_BOYUTLARI.kucuk,
-    fontWeight: 'bold',
   },
 });

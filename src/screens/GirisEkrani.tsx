@@ -3,9 +3,11 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInputInstance } from 'react-native';
 import Buton from '../components/Buton';
 import FormAlani from '../components/FormAlani';
+import FormBasligi from '../components/FormBasligi';
 import FormGirdisi from '../components/FormGirdisi';
 import Logo from '../components/Logo';
-import { BOSLUKLAR, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { BOSLUKLAR, YAZI_BOYUTLARI } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
 import { StackParametreleri } from '../navigation/types';
 import { girisFormunuDogrula, GirisHatalari, hataVarMi } from '../utils/validation';
@@ -14,6 +16,7 @@ type Props = NativeStackScreenProps<StackParametreleri, 'Giris'>;
 
 export default function GirisEkrani({ navigation }: Props) {
   const { girisYap } = useAuth();
+  const { renkler } = useTheme();
   const [email, setEmail] = useState('');
   const [sifre, setSifre] = useState('');
   const [hatalar, setHatalar] = useState<GirisHatalari>({});
@@ -31,8 +34,8 @@ export default function GirisEkrani({ navigation }: Props) {
       setYukleniyor(true);
       await girisYap(email.trim(), sifre);
       navigation.popTo('AnaSekmeler');
-    } catch {
-      setGenelHata('Giriş yapılamadı. Lütfen tekrar deneyin.');
+    } catch (hata) {
+      setGenelHata(hata instanceof Error ? hata.message : 'Giriş yapılamadı.');
     } finally {
       setYukleniyor(false);
     }
@@ -41,6 +44,7 @@ export default function GirisEkrani({ navigation }: Props) {
   return (
     <FormAlani>
       <Logo />
+      <FormBasligi baslik="Tekrar hoş geldin" altYazi="Kilerin ve tariflerin seni bekliyor." />
 
       <FormGirdisi
         etiket="E-posta"
@@ -64,11 +68,14 @@ export default function GirisEkrani({ navigation }: Props) {
         onSubmitEditing={girisButonunaBasildi}
       />
 
-      {genelHata ? <Text style={styles.genelHata}>{genelHata}</Text> : null}
+      {genelHata ? <Text style={[styles.genelHata, { color: renkler.hata }]}>{genelHata}</Text> : null}
       <Buton baslik="Giriş Yap" onPress={girisButonunaBasildi} yukleniyor={yukleniyor} />
 
       <Pressable onPress={() => navigation.navigate('Kayit')}>
-        <Text style={styles.baglanti}>Hesabın yok mu? Kayıt ol</Text>
+        <Text style={[styles.baglanti, { color: renkler.anaRenk }]}>Hesabın yok mu? Kayıt ol</Text>
+      </Pressable>
+      <Pressable onPress={() => navigation.popTo('AnaSekmeler')}>
+        <Text style={[styles.misafir, { color: renkler.soluk }]}>Misafir olarak devam et</Text>
       </Pressable>
     </FormAlani>
   );
@@ -76,14 +83,18 @@ export default function GirisEkrani({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   genelHata: {
-    color: RENKLER.hata,
     textAlign: 'center',
     marginBottom: BOSLUKLAR.orta,
   },
+  misafir: {
+    fontSize: YAZI_BOYUTLARI.normal,
+    textAlign: 'center',
+    marginTop: BOSLUKLAR.orta,
+  },
   baglanti: {
-    color: RENKLER.anaRenk,
     fontSize: YAZI_BOYUTLARI.normal,
     textAlign: 'center',
     marginTop: BOSLUKLAR.buyuk,
+    fontWeight: '600',
   },
 });

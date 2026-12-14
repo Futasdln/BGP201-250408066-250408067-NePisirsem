@@ -9,12 +9,13 @@ import {
   StyleSheet,
   Text,
   TextInputInstance,
-  View,
 } from 'react-native';
 import Buton from '../components/Buton';
 import FormGirdisi from '../components/FormGirdisi';
+import FormBasligi from '../components/FormBasligi';
 import KategoriButonu from '../components/KategoriButonu';
-import { BOSLUKLAR, KOSE_YARICAPI, YAZI_BOYUTLARI } from '../constants/theme';
+import { kategoriAdi } from '../constants/kategoriler';
+import { BOSLUKLAR } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useUygulama } from '../context/UygulamaContext';
 import { StackParametreleri } from '../navigation/types';
@@ -37,20 +38,21 @@ export default function TarifEkleEkrani({ navigation }: Props) {
   const [yapilis, setYapilis] = useState('');
   const [hatalar, setHatalar] = useState<TarifHatalari>({});
 
-  function kaydet() {
+  async function kaydet() {
     Keyboard.dismiss();
     const bulunanHatalar = tarifFormunuDogrula(ad, malzemelerMetni, yapilis);
     setHatalar(bulunanHatalar);
     if (hataVarMi(bulunanHatalar)) return;
 
-    const yeniTarif = ozelTarifEkle({
-      ad,
-      kategori,
-      malzemelerMetni,
-      yapilis,
-    });
+    let yeniTarif;
+    try {
+      yeniTarif = await ozelTarifEkle({ ad, kategori, malzemelerMetni, yapilis });
+    } catch {
+      Alert.alert('Hata', 'Tarif kaydedilemedi. İnternet bağlantını kontrol et.');
+      return;
+    }
 
-    Alert.alert('Tarif Kaydedildi 🍲', `"${yeniTarif.ad}" tarif listene eklendi.`, [
+    Alert.alert('Tarif kaydedildi', `"${yeniTarif.ad}" tarif listene eklendi.`, [
       {
         text: 'Tarifi Gör',
         onPress: () => navigation.replace('TarifDetay', { tarifId: yeniTarif.id }),
@@ -64,18 +66,10 @@ export default function TarifEkleEkrani({ navigation }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={styles.icerik} keyboardShouldPersistTaps="handled">
-        <View
-          style={[
-            styles.kart,
-            { backgroundColor: renkler.kart, borderColor: renkler.kenarlik },
-          ]}
-        >
-          <Text style={[styles.baslik, { color: renkler.ikincil }]}>
-            Kendi Tarifini Ekle ✍️
-          </Text>
-          <Text style={[styles.altBilgi, { color: renkler.soluk }]}>
-            Eklediğin tarifler ana sayfada ve kiler eşleşmelerinde görünür.
-          </Text>
+        <FormBasligi
+          baslik="Kendi tarifini ekle"
+          altYazi="Eklediğin tarifler ana sayfada ve kiler eşleşmelerinde görünür."
+        />
 
           <FormGirdisi
             etiket="Tarif Adı"
@@ -90,12 +84,12 @@ export default function TarifEkleEkrani({ navigation }: Props) {
             hata={hatalar.ad}
           />
 
-          <Text style={[styles.kategoriEtiket, { color: renkler.yazi }]}>Kategori</Text>
+          <Text style={[styles.kategoriEtiket, { color: renkler.soluk }]}>KATEGORİ</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.kategoriler}>
             {KATEGORILER.map((kat) => (
               <KategoriButonu
                 key={kat}
-                baslik={kat}
+                baslik={kategoriAdi(kat)}
                 secili={kategori === kat}
                 onPress={() => setKategori(kat)}
               />
@@ -105,7 +99,7 @@ export default function TarifEkleEkrani({ navigation }: Props) {
           <FormGirdisi
             ref={malzemelerRef}
             etiket="Malzemeler (Virgülle ayır)"
-            placeholder="Örn: Chicken Breast, Garlic, Pepper"
+            placeholder="Örn: tavuk göğsü, sarımsak, zeytinyağı"
             value={malzemelerMetni}
             onChangeText={(metin) => {
               setMalzemelerMetni(metin);
@@ -135,8 +129,7 @@ export default function TarifEkleEkrani({ navigation }: Props) {
             hata={hatalar.yapilis}
           />
 
-          <Buton baslik="Tarifi Kaydet 🍲" onPress={kaydet} />
-        </View>
+          <Buton baslik="Tarifi kaydet" onPress={kaydet} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -148,26 +141,16 @@ const styles = StyleSheet.create({
   },
   icerik: {
     padding: BOSLUKLAR.orta,
-  },
-  kart: {
-    borderWidth: 1,
-    borderRadius: KOSE_YARICAPI,
-    padding: BOSLUKLAR.orta,
-  },
-  baslik: {
-    fontSize: YAZI_BOYUTLARI.baslik,
-    fontWeight: 'bold',
-  },
-  altBilgi: {
-    fontSize: YAZI_BOYUTLARI.kucuk,
-    marginTop: 4,
-    marginBottom: BOSLUKLAR.orta,
+    paddingBottom: BOSLUKLAR.buyuk * 2,
   },
   kategoriEtiket: {
-    fontSize: YAZI_BOYUTLARI.normal,
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 1.2,
     marginBottom: BOSLUKLAR.kucuk,
   },
   kategoriler: {
+    flexGrow: 0,
     marginBottom: BOSLUKLAR.orta,
   },
   cokSatirli: {

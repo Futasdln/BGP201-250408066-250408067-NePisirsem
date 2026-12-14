@@ -1,3 +1,4 @@
+import { Fraunces_600SemiBold, Fraunces_700Bold, useFonts } from '@expo-google-fonts/fraunces';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
@@ -16,6 +17,11 @@ function AnaUygulama() {
 }
 
 export default function App() {
+  const [yazilarHazir] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
+
+  // Yazı tipi yüklenene kadar boş ekran gösterilir, yazı türü sıçraması olmaz
+  if (!yazilarHazir) return null;
+
   return (
     <ThemeProvider>
       <AuthProvider>

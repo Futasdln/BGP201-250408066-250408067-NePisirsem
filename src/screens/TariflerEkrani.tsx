@@ -1,45 +1,66 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AramaKutusu from '../components/AramaKutusu';
 import BosDurum from '../components/BosDurum';
 import HataMesaji from '../components/HataMesaji';
-import KategoriButonu from '../components/KategoriButonu';
+import FiltreSeritleri, { TUMU } from '../components/FiltreSeritleri';
+import Logo from '../components/Logo';
+import OneCikanlarSeridi, { OneCikanOge } from '../components/OneCikanlarSeridi';
 import TarifKarti from '../components/TarifKarti';
-import Yukleniyor from '../components/Yukleniyor';
-import { kategoriAdi } from '../constants/kategoriler';
-import { BOSLUKLAR, KOSE_YARICAPI, YAZI_BOYUTLARI } from '../constants/theme';
+import { BOSLUKLAR, YAZI_BOYUTLARI, YAZI_TIPLERI } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useUygulama } from '../context/UygulamaContext';
+import { useAcilTarifler } from '../hooks/useAcilTarifler';
 import { StackParametreleri } from '../navigation/types';
 import { malzemeleriGetir } from '../services/kiler';
-import { tarifAra } from '../services/tarifler';
+import { gorunenAd } from '../utils/ceviri';
+import { bolgeyeGoreGetir, secilenTarifleriGetir, tarifAra } from '../services/tarifler';
 import { Malzeme, Tarif } from '../types';
 import { eslesmeYuzdesi } from '../utils/eslesme';
-
-const TUMU = 'Tümü';
+import { bugunYaz, kalanGun, kalanGunYaz } from '../utils/tarih';
 
 export default function TariflerEkrani() {
   const navigation = useNavigation<NativeStackNavigationProp<StackParametreleri>>();
   const { renkler } = useTheme();
   const { ozelTarifler } = useUygulama();
+  const { width: ekranGenisligi } = useWindowDimensions();
+  const ustBosluk = useSafeAreaInsets().top;
 
   const [tarifler, setTarifler] = useState<Tarif[]>([]);
   const [kiler, setKiler] = useState<Malzeme[]>([]);
+  const [haftanin, setHaftanin] = useState<Tarif | null>(null);
+  const [ayin, setAyin] = useState<Tarif | null>(null);
   const [aramaMetni, setAramaMetni] = useState('');
+  const [seciliBolge, setSeciliBolge] = useState(TUMU);
   const [seciliKategori, setSeciliKategori] = useState(TUMU);
   const [istekNo, setIstekNo] = useState(0);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [yenileniyor, setYenileniyor] = useState(false);
   const [hata, setHata] = useState('');
 
+  const bolgeSecili = seciliBolge !== TUMU;
+
   useEffect(() => {
     let gecerli = true;
+    // Her harfte istek atmamak için yazma bitene kadar biraz bekliyoruz
     const zamanlayici = setTimeout(
       async () => {
         try {
-          const sonuc = await tarifAra(aramaMetni.trim());
+          const sonuc = bolgeSecili
+            ? await bolgeyeGoreGetir(seciliBolge)
+            : await tarifAra(aramaMetni.trim());
           if (!gecerli) return;
           setTarifler(sonuc);
           setHata('');
@@ -51,15 +72,26 @@ export default function TariflerEkrani() {
           setYenileniyor(false);
         }
       },
-      aramaMetni ? 500 : 0
+      aramaMetni && !bolgeSecili ? 500 : 0
     );
 
     return () => {
       gecerli = false;
       clearTimeout(zamanlayici);
     };
-  }, [aramaMetni, istekNo]);
+  }, [aramaMetni, seciliBolge, bolgeSecili, istekNo]);
 
+  // Haftanın ve ayın tarifi açılışta bir kez yüklenir, hata olursa bölüm gizlenir
+  useEffect(() => {
+    secilenTarifleriGetir()
+      .then((sonuc) => {
+        setHaftanin(sonuc.haftanin);
+        setAyin(sonuc.ayin);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  // Kiler başka sekmede değişebildiği için ekrana her dönüşte yeniden okunur
   useFocusEffect(
     useCallback(() => {
       malzemeleriGetir()
@@ -71,12 +103,13 @@ export default function TariflerEkrani() {
   function aramayiDegistir(metin: string) {
     setAramaMetni(metin);
     setSeciliKategori(TUMU);
-    setYukleniyor(true);
+    if (!bolgeSecili) setYukleniyor(true);
   }
 
-  function tekrarDene() {
+  function bolgeyiDegistir(bolge: string) {
+    setSeciliBolge(bolge);
+    setSeciliKategori(TUMU);
     setYukleniyor(true);
-    setIstekNo(istekNo + 1);
   }
 
   function yenile() {
@@ -84,112 +117,169 @@ export default function TariflerEkrani() {
     setIstekNo(istekNo + 1);
   }
 
-  const eslesenOzelTarifler = ozelTarifler.filter((tarif) =>
-    tarif.ad.toLowerCase().includes(aramaMetni.trim().toLowerCase())
-  );
-  const tumTarifler = [...eslesenOzelTarifler, ...tarifler];
+  function tarifiAc(tarif: Tarif) {
+    navigation.navigate('TarifDetay', { tarifId: tarif.id });
+  }
+
+  const aranan = aramaMetni.trim().toLocaleLowerCase('tr-TR');
+  const adEslesiyor = (tarif: Tarif) =>
+    [tarif.ad, gorunenAd(tarif.ad)].some((ad) => ad.toLocaleLowerCase('tr-TR').includes(aranan));
+  const eslesenOzelTarifler = bolgeSecili
+    ? []
+    : ozelTarifler.filter(adEslesiyor);
+  // Yöre seçiliyken arama kutusu o yöredeki tarifleri adına göre süzer
+  const yoreTarifleri = bolgeSecili
+    ? tarifler.filter(adEslesiyor)
+    : tarifler;
+  const tumTarifler = [...eslesenOzelTarifler, ...yoreTarifleri];
   const kategoriler = [TUMU, ...new Set(tumTarifler.map((tarif) => tarif.kategori))];
+  const eslesmeGoster = kiler.length > 0;
+  const acil = useAcilTarifler(kiler);
+  const acilOgeler: OneCikanOge[] = acil.malzeme
+    ? acil.tarifler.map((tarif) => ({
+        etiket: `${acil.malzeme?.ad} · ${kalanGunYaz(kalanGun(String(acil.malzeme?.sonKullanmaTarihi)))}`,
+        tarif,
+      }))
+    : [];
 
-  const liste = tumTarifler
-    .filter((tarif) => seciliKategori === TUMU || tarif.kategori === seciliKategori)
-    .map((tarif) => ({ tarif, eslesme: eslesmeYuzdesi(tarif.malzemeler, kiler) }))
-    .sort((a, b) => b.eslesme - a.eslesme);
+  // Kilerle en çok uyan tarifler üstte görünür
+  const liste = yukleniyor
+    ? []
+    : tumTarifler
+        .filter((tarif) => seciliKategori === TUMU || tarif.kategori === seciliKategori)
+        .map((tarif) => ({ tarif, eslesme: eslesmeYuzdesi(tarif.malzemeler, kiler) }))
+        .sort((a, b) => b.eslesme - a.eslesme);
 
-  function icerik() {
-    if (yukleniyor) return <Yukleniyor />;
+  const kartGenisligi = ekranGenisligi - BOSLUKLAR.orta * 2 - 28;
+  const onecikanlar: OneCikanOge[] = [];
+  if (!aramaMetni && haftanin) onecikanlar.push({ etiket: 'Haftanın tarifi', tarif: haftanin });
+  if (!aramaMetni && ayin) onecikanlar.push({ etiket: 'Ayın tarifi', tarif: ayin });
+
+  const ustKisim = (
+    <View>
+      <View style={[styles.ustSatir, { paddingTop: ustBosluk + BOSLUKLAR.kucuk }]}>
+        <Logo kucuk />
+        <View style={styles.ikonlar}>
+          <Pressable onPress={() => navigation.navigate('Plan')} hitSlop={8}>
+            <Ionicons name="calendar-outline" size={25} color={renkler.yazi} />
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('Favoriler')} hitSlop={8}>
+            <Ionicons name="heart-outline" size={26} color={renkler.yazi} />
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('TarifEkle')} hitSlop={8}>
+            <Ionicons name="add-circle-outline" size={28} color={renkler.yazi} />
+          </Pressable>
+        </View>
+      </View>
+
+      <Text style={[styles.tarih, { color: renkler.anaRenk }]}>
+        {bugunYaz(new Date()).toLocaleUpperCase('tr-TR')}
+      </Text>
+      <Text style={[styles.baslik, { color: renkler.yazi }]}>Bugün ne{'\n'}pişirsem?</Text>
+
+      <AramaKutusu deger={aramaMetni} onDegistir={aramayiDegistir} />
+
+      {acilOgeler.length > 0 && !aramaMetni ? (
+        <>
+          <Text style={[styles.acilBaslik, { color: renkler.hata }]}>Önce bunları tüket</Text>
+          <OneCikanlarSeridi
+            ogeler={acilOgeler}
+            kiler={kiler}
+            kartGenisligi={kartGenisligi}
+            onSec={tarifiAc}
+          />
+        </>
+      ) : null}
+
+      {onecikanlar.length > 0 ? (
+        <OneCikanlarSeridi
+          ogeler={onecikanlar}
+          kiler={kiler}
+          kartGenisligi={kartGenisligi}
+          onSec={tarifiAc}
+        />
+      ) : null}
+
+      <FiltreSeritleri
+        seciliBolge={seciliBolge}
+        onBolgeSec={bolgeyiDegistir}
+        kategoriler={kategoriler}
+        seciliKategori={seciliKategori}
+        onKategoriSec={setSeciliKategori}
+      />
+    </View>
+  );
+
+  function bosGorunum() {
+    if (yukleniyor) return <ActivityIndicator size="large" color={renkler.anaRenk} style={styles.yukleniyor} />;
     if (hata && tumTarifler.length === 0) {
-      return <HataMesaji mesaj={hata} tekrarDene={tekrarDene} />;
+      return <HataMesaji mesaj={hata} tekrarDene={yenile} />;
     }
     return (
-      <FlatList
-        data={liste}
-        keyExtractor={(oge) => oge.tarif.id}
-        contentContainerStyle={styles.liste}
-        refreshing={yenileniyor}
-        onRefresh={yenile}
-        ListHeaderComponent={
-          hata ? <Text style={[styles.hata, { color: renkler.hata }]}>{hata}</Text> : undefined
-        }
-        ListEmptyComponent={
-          <BosDurum simge="🥣" baslik="Tarif bulunamadı" aciklama="Başka bir kelimeyle aramayı dene." />
-        }
-        renderItem={({ item }) => (
-          <TarifKarti
-            tarif={item.tarif}
-            eslesme={item.eslesme}
-            onPress={() => navigation.navigate('TarifDetay', { tarifId: item.tarif.id })}
-          />
-        )}
-      />
+      <BosDurum simge="search-outline" baslik="Tarif bulunamadı" aciklama="Başka bir kelimeyle aramayı dene." />
     );
   }
 
   return (
-    <View style={[styles.kapsayici, { backgroundColor: renkler.arkaPlan }]}>
-      <View style={styles.ust}>
-        <View style={styles.hizliButonlar}>
-          <Pressable
-            onPress={() => navigation.navigate('TarifEkle')}
-            style={[styles.hizliButon, { backgroundColor: renkler.anaRenk }]}
-          >
-            <Text style={[styles.hizliButonYazi, { color: renkler.beyaz }]}>+ Tarif Ekle</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => navigation.navigate('Favoriler')}
-            style={[styles.hizliButon, { backgroundColor: renkler.ikincil }]}
-          >
-            <Text style={[styles.hizliButonYazi, { color: renkler.beyaz }]}>★ Favorilerim</Text>
-          </Pressable>
-        </View>
-
-        <AramaKutusu deger={aramaMetni} onDegistir={aramayiDegistir} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.kategoriler}>
-          {kategoriler.map((kategori) => (
-            <KategoriButonu
-              key={kategori}
-              baslik={kategoriAdi(kategori)}
-              secili={kategori === seciliKategori}
-              onPress={() => setSeciliKategori(kategori)}
-            />
-          ))}
-        </ScrollView>
-      </View>
-      {icerik()}
-    </View>
+    <FlatList
+      style={{ backgroundColor: renkler.arkaPlan }}
+      data={liste}
+      numColumns={2}
+      keyExtractor={(oge) => oge.tarif.id}
+      contentContainerStyle={styles.liste}
+      refreshing={yenileniyor}
+      onRefresh={yenile}
+      ListHeaderComponent={ustKisim}
+      ListEmptyComponent={bosGorunum()}
+      renderItem={({ item }) => (
+        <TarifKarti
+          tarif={item.tarif}
+          eslesme={item.eslesme}
+          eslesmeGoster={eslesmeGoster}
+          onPress={() => tarifiAc(item.tarif)}
+        />
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  kapsayici: {
-    flex: 1,
-  },
-  ust: {
-    padding: BOSLUKLAR.orta,
-    paddingBottom: 0,
-  },
-  hizliButonlar: {
-    flexDirection: 'row',
-    gap: BOSLUKLAR.kucuk,
-    marginBottom: BOSLUKLAR.kucuk,
-  },
-  hizliButon: {
-    flex: 1,
-    borderRadius: KOSE_YARICAPI,
-    paddingVertical: BOSLUKLAR.kucuk + 2,
-    alignItems: 'center',
-  },
-  hizliButonYazi: {
-    fontSize: YAZI_BOYUTLARI.kucuk,
-    fontWeight: 'bold',
-  },
-  kategoriler: {
-    marginTop: BOSLUKLAR.kucuk,
-  },
   liste: {
-    padding: BOSLUKLAR.orta,
+    paddingHorizontal: BOSLUKLAR.orta - 2,
+    paddingBottom: BOSLUKLAR.buyuk,
   },
-  hata: {
-    textAlign: 'center',
+  ustSatir: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 2,
+  },
+  ikonlar: {
+    flexDirection: 'row',
+    gap: BOSLUKLAR.orta,
+  },
+  tarih: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    marginTop: BOSLUKLAR.orta + 4,
+    marginLeft: 2,
+  },
+  baslik: {
+    fontFamily: YAZI_TIPLERI.baslik,
+    fontSize: YAZI_BOYUTLARI.buyukBaslik + 8,
+    lineHeight: 46,
+    marginTop: 4,
     marginBottom: BOSLUKLAR.orta,
+    marginLeft: 2,
+  },
+  acilBaslik: {
+    fontFamily: YAZI_TIPLERI.altBaslik,
+    fontSize: YAZI_BOYUTLARI.altBaslik + 2,
+    marginTop: BOSLUKLAR.buyuk,
+    marginLeft: 2,
+  },
+  yukleniyor: {
+    marginTop: BOSLUKLAR.buyuk * 2,
   },
 });

@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { BOSLUKLAR, KOSE_YARICAPI, RENKLER, YAZI_BOYUTLARI } from '../constants/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { BOSLUKLAR, TAM_YUVARLAK, YAZI_BOYUTLARI } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 type AramaKutusuProps = {
   deger: string;
@@ -7,21 +9,28 @@ type AramaKutusuProps = {
 };
 
 export default function AramaKutusu({ deger, onDegistir }: AramaKutusuProps) {
+  const { renkler } = useTheme();
+
   return (
-    <View style={styles.kapsayici}>
-      <Text>🔍</Text>
+    <View
+      style={[
+        styles.kapsayici,
+        { backgroundColor: renkler.girdiArkaPlan, borderColor: renkler.kenarlik },
+      ]}
+    >
+      <Ionicons name="search" size={20} color={renkler.soluk} />
       <TextInput
-        style={styles.girdi}
+        style={[styles.girdi, { color: renkler.yazi }]}
         value={deger}
         onChangeText={onDegistir}
-        placeholder="Tarif ara (İngilizce, örn. chicken)"
-        placeholderTextColor={RENKLER.soluk}
+        placeholder="Tarif ara (örn. tavuk, çorba, makarna)"
+        placeholderTextColor={renkler.soluk}
         autoCapitalize="none"
         returnKeyType="search"
       />
       {deger ? (
         <Pressable onPress={() => onDegistir('')} hitSlop={10}>
-          <Text style={styles.temizle}>✕</Text>
+          <Ionicons name="close-circle" size={20} color={renkler.soluk} />
         </Pressable>
       ) : null}
     </View>
@@ -33,20 +42,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: BOSLUKLAR.kucuk,
-    backgroundColor: RENKLER.girdiArkaPlan,
     borderWidth: 1,
-    borderColor: RENKLER.kenarlik,
-    borderRadius: KOSE_YARICAPI,
+    borderRadius: TAM_YUVARLAK,
     paddingHorizontal: BOSLUKLAR.orta,
   },
   girdi: {
     flex: 1,
-    paddingVertical: BOSLUKLAR.orta,
-    color: RENKLER.yazi,
-    fontSize: YAZI_BOYUTLARI.normal,
-  },
-  temizle: {
-    color: RENKLER.soluk,
+    paddingVertical: 12,
     fontSize: YAZI_BOYUTLARI.normal,
   },
 });

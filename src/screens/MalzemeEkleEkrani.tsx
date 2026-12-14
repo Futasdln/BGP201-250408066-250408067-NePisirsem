@@ -1,16 +1,35 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, TextInputInstance } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInputInstance } from 'react-native';
 import Buton from '../components/Buton';
 import FormAlani from '../components/FormAlani';
+import FormBasligi from '../components/FormBasligi';
 import FormGirdisi from '../components/FormGirdisi';
-import { BOSLUKLAR, RENKLER } from '../constants/theme';
-import { malzemeEkle } from '../services/kiler';
+import KategoriButonu from '../components/KategoriButonu';
+import { BOSLUKLAR } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
+import { StackParametreleri } from '../navigation/types';
+import { malzemeEkle, malzemeGuncelle } from '../services/kiler';
+import { gunSonrasi } from '../utils/tarih';
 import { hataVarMi, malzemeFormunuDogrula, MalzemeHatalari } from '../utils/validation';
 
-export default function MalzemeEkleEkrani() {
-  const [ad, setAd] = useState('');
-  const [miktar, setMiktar] = useState('');
-  const [tarih, setTarih] = useState('');
+type Props = NativeStackScreenProps<StackParametreleri, 'MalzemeEkle'>;
+
+const HIZLI_SURELER = [
+  { baslik: '3 gün', gun: 3 },
+  { baslik: '1 hafta', gun: 7 },
+  { baslik: '2 hafta', gun: 14 },
+  { baslik: '1 ay', gun: 30 },
+  { baslik: '3 ay', gun: 90 },
+];
+
+export default function MalzemeEkleEkrani({ navigation, route }: Props) {
+  // Kilerden "Düzenle" ile gelindiyse malzeme dolu gelir
+  const duzenlenen = route.params?.malzeme;
+  const { renkler } = useTheme();
+  const [ad, setAd] = useState(duzenlenen?.ad ?? '');
+  const [miktar, setMiktar] = useState(duzenlenen?.miktar ?? '');
+  const [tarih, setTarih] = useState(duzenlenen?.sonKullanmaTarihi ?? '');
   const [hatalar, setHatalar] = useState<MalzemeHatalari>({});
   const [basariMesaji, setBasariMesaji] = useState('');
   const [genelHata, setGenelHata] = useState('');
@@ -28,24 +47,36 @@ export default function MalzemeEkleEkrani() {
 
     try {
       setYukleniyor(true);
-      const eklenen = await malzemeEkle({
+      const malzeme = {
         ad: ad.trim(),
         miktar: miktar.trim(),
         sonKullanmaTarihi: tarih.trim() || undefined,
-      });
+      };
+
+      if (duzenlenen) {
+        await malzemeGuncelle(duzenlenen.id, malzeme);
+        navigation.goBack();
+        return;
+      }
+
+      const eklenen = await malzemeEkle(malzeme);
       setBasariMesaji(`${eklenen.ad} kilere eklendi.`);
       setAd('');
       setMiktar('');
       setTarih('');
-    } catch {
-      setGenelHata('Malzeme eklenemedi. Lütfen tekrar deneyin.');
+    } catch (hata) {
+      setGenelHata(hata instanceof Error ? hata.message : 'Malzeme kaydedilemedi.');
     } finally {
       setYukleniyor(false);
     }
   }
 
   return (
-    <FormAlani>
+    <FormAlani ortala={false}>
+      <FormBasligi
+        baslik={duzenlenen ? 'Malzemeyi düzenle' : 'Kilere malzeme ekle'}
+        altYazi="Son kullanma tarihini girersen bitmeden önce hatırlatırız."
+      />
       <FormGirdisi
         etiket="Malzeme Adı"
         placeholder="Domates"
@@ -76,22 +107,38 @@ export default function MalzemeEkleEkrani() {
         returnKeyType="done"
         onSubmitEditing={kaydetButonunaBasildi}
       />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hizli}>
+        {HIZLI_SURELER.map((sure) => (
+          <KategoriButonu
+            key={sure.baslik}
+            baslik={sure.baslik}
+            secili={tarih === gunSonrasi(sure.gun)}
+            onPress={() => setTarih(gunSonrasi(sure.gun))}
+          />
+        ))}
+      </ScrollView>
 
-      {basariMesaji ? <Text style={styles.basari}>{basariMesaji}</Text> : null}
-      {genelHata ? <Text style={styles.genelHata}>{genelHata}</Text> : null}
-      <Buton baslik="Kilere Ekle" onPress={kaydetButonunaBasildi} yukleniyor={yukleniyor} />
+      {basariMesaji ? <Text style={[styles.basari, { color: renkler.basari }]}>{basariMesaji}</Text> : null}
+      {genelHata ? <Text style={[styles.genelHata, { color: renkler.hata }]}>{genelHata}</Text> : null}
+      <Buton
+        baslik={duzenlenen ? 'Güncelle' : 'Kilere Ekle'}
+        onPress={kaydetButonunaBasildi}
+        yukleniyor={yukleniyor}
+      />
     </FormAlani>
   );
 }
 
 const styles = StyleSheet.create({
+  hizli: {
+    flexGrow: 0,
+    marginBottom: BOSLUKLAR.orta,
+  },
   basari: {
-    color: RENKLER.basari,
     textAlign: 'center',
     marginBottom: BOSLUKLAR.orta,
   },
   genelHata: {
-    color: RENKLER.hata,
     textAlign: 'center',
     marginBottom: BOSLUKLAR.orta,
   },

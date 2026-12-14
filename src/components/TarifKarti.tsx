@@ -1,82 +1,82 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { bolgeAdi } from '../constants/bolgeler';
 import { kategoriAdi } from '../constants/kategoriler';
-import {
-  BOSLUKLAR,
-  KOSE_YARICAPI,
-  TAM_YUVARLAK,
-  YAZI_BOYUTLARI,
-} from '../constants/theme';
+import { BOSLUKLAR, GOLGE, YAZI_BOYUTLARI, YAZI_TIPLERI } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { Tarif } from '../types';
+import Muhur from './Muhur';
+import { gorunenAd } from '../utils/ceviri';
 
 type TarifKartiProps = {
   tarif: Tarif;
   eslesme: number;
+  eslesmeGoster: boolean; // kiler boşken yüzde göstermek anlamsız
   onPress: () => void;
 };
 
-export default function TarifKarti({ tarif, eslesme, onPress }: TarifKartiProps) {
+export default function TarifKarti({ tarif, eslesme, eslesmeGoster, onPress }: TarifKartiProps) {
   const { renkler } = useTheme();
 
   return (
-    <Pressable
-      style={[styles.kart, { backgroundColor: renkler.kart, borderColor: renkler.kenarlik }]}
-      onPress={onPress}
-    >
-      <Image source={{ uri: tarif.gorselUrl }} style={styles.gorsel} />
-      <View
-        style={[
-          styles.rozet,
-          { backgroundColor: eslesme >= 70 ? renkler.basari : renkler.uyari },
-        ]}
-      >
-        <Text style={[styles.rozetYazi, { color: renkler.beyaz }]}>%{eslesme} Uyumlu</Text>
+    <Pressable style={({ pressed }) => [styles.kart, { opacity: pressed ? 0.85 : 1 }]} onPress={onPress}>
+      <View style={[styles.gorselKutusu, GOLGE, { backgroundColor: renkler.girdiArkaPlan }]}>
+        <Image source={{ uri: tarif.gorselUrl }} style={styles.gorsel} />
+        {eslesmeGoster ? (
+          <View style={styles.muhur}>
+            <Muhur yuzde={eslesme} />
+          </View>
+        ) : null}
       </View>
-      <View style={styles.bilgi}>
-        <Text style={[styles.ad, { color: renkler.yazi }]} numberOfLines={1}>
-          {tarif.ad}
+      <Text style={[styles.ad, { color: renkler.yazi }]} numberOfLines={2}>
+        {gorunenAd(tarif.ad)}
+      </Text>
+      <Text style={[styles.alt, { color: renkler.anaRenk }]} numberOfLines={1}>
+        {kategoriAdi(tarif.kategori)}
+      </Text>
+      {tarif.bolge !== 'Diğer' ? (
+        <Text style={[styles.bolge, { color: renkler.soluk }]} numberOfLines={1}>
+          {bolgeAdi(tarif.bolge)}
         </Text>
-        <Text style={[styles.kategori, { color: renkler.anaRenk }]}>
-          {kategoriAdi(tarif.kategori)}
-        </Text>
-      </View>
+      ) : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   kart: {
-    borderWidth: 1,
-    borderRadius: KOSE_YARICAPI,
+    flex: 1,
+    margin: BOSLUKLAR.kucuk - 2,
     marginBottom: BOSLUKLAR.orta,
-    overflow: 'hidden',
+  },
+  gorselKutusu: {
+    borderRadius: 22,
+    aspectRatio: 0.85,
   },
   gorsel: {
     width: '100%',
-    height: 160,
+    height: '100%',
+    borderRadius: 22,
   },
-  rozet: {
+  muhur: {
     position: 'absolute',
-    top: BOSLUKLAR.kucuk,
-    right: BOSLUKLAR.kucuk,
-    borderRadius: TAM_YUVARLAK,
-    paddingHorizontal: BOSLUKLAR.kucuk,
-    paddingVertical: 4,
-  },
-  rozetYazi: {
-    fontSize: YAZI_BOYUTLARI.kucuk,
-    fontWeight: 'bold',
-  },
-  bilgi: {
-    padding: BOSLUKLAR.orta,
+    right: -6,
+    bottom: -14,
   },
   ad: {
-    fontSize: YAZI_BOYUTLARI.altBaslik,
-    fontWeight: 'bold',
+    fontFamily: YAZI_TIPLERI.altBaslik,
+    fontSize: YAZI_BOYUTLARI.normal,
+    marginTop: BOSLUKLAR.orta - 2,
+    lineHeight: 21,
   },
-  kategori: {
+  alt: {
     fontSize: YAZI_BOYUTLARI.kucuk,
     fontWeight: 'bold',
+    letterSpacing: 0.5,
     marginTop: 4,
+    textTransform: 'uppercase',
+  },
+  bolge: {
+    fontSize: YAZI_BOYUTLARI.kucuk,
+    marginTop: 2,
   },
 });
