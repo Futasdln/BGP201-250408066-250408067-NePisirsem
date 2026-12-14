@@ -1,6 +1,7 @@
 // Giriş yapan kullanıcıyı bütün ekranlarla paylaşır. Kullanıcı null ise misafirdir.
-import { createContext, ReactNode, useState } from 'react';
+import { createContext, ReactNode, useEffect, useState } from 'react';
 import * as authServisi from '../services/auth';
+import { bildirimleriTemizle } from '../services/bildirim';
 import { Kullanici } from '../types';
 
 type AuthDegeri = {
@@ -15,6 +16,9 @@ export const AuthContext = createContext<AuthDegeri | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [kullanici, setKullanici] = useState<Kullanici | null>(null);
 
+  // Uygulama açılınca daha önce giriş yapılmışsa oturum geri gelir
+  useEffect(() => authServisi.oturumuDinle(setKullanici), []);
+
   async function girisYap(email: string, sifre: string) {
     setKullanici(await authServisi.girisYap(email, sifre));
   }
@@ -25,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function cikisYap() {
     await authServisi.cikisYap();
+    bildirimleriTemizle().catch(() => undefined);
     setKullanici(null);
   }
 

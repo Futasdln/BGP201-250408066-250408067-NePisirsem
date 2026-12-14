@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function kendisi(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function kisaMetin(alan, en) {
+      return alan is string && alan.size() > 0 && alan.size() <= en;
+    }
+
+    // Kiler: ad ve miktar zorunlu, tarih isteğe bağlı
+    match /users/{uid}/kiler/{id} {
+      allow read, delete: if kendisi(uid);
+      allow create, update: if kendisi(uid)
+        && kisaMetin(request.resource.data.ad, 80)
+        && kisaMetin(request.resource.data.miktar, 40);
+    }
+
+    // Alışveriş listesi
+    match /users/{uid}/alisveris/{id} {
+      allow read, delete: if kendisi(uid);
+      allow create, update: if kendisi(uid)
+        && kisaMetin(request.resource.data.ad, 80)
+        && request.resource.data.alindiMi is bool;
+    }
+
+    // Favoriler ve kendi tarifleri: yalnızca sahibi erişir
+    match /users/{uid}/{diger=**} {
+      allow read, write: if kendisi(uid);
+    }
+
+    // Genel sohbet: giriş yapan herkes okur, yalnızca kendi adına ve en fazla 300 karakterlik mesaj yazar
+    match /sohbet/{mesajId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.metin is string
+        && request.resource.data.metin.size() > 0
+        && request.resource.data.metin.size() <= 300;
+      allow update, delete: if false;
+    }
+  }
+}

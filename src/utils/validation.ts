@@ -129,3 +129,12 @@ export function tarifFormunuDogrula(
 export function hataVarMi(hatalar: object): boolean {
   return Object.values(hatalar).some((hata) => hata !== undefined);
 }
+
+export const MESAJ_EN_FAZLA = 300;
+
+// Mesaj geçerliyse undefined, değilse hata metni döner
+export function mesajiDogrula(metin: string): string | undefined {
+  if (!metin.trim()) return 'Boş mesaj gönderilemez.';
+  if (metin.length > MESAJ_EN_FAZLA) return `Mesaj en fazla ${MESAJ_EN_FAZLA} karakter olabilir.`;
+  return undefined;
+}

@@ -1,11 +1,16 @@
-import { createContext, ReactNode, useContext, useState } from 'react';
-import { AlisverisOgesi, Tarif } from '../types';
-
-const BASLANGIC_ALISVERIS: AlisverisOgesi[] = [
-  { id: '1', ad: 'Biber', alindiMi: false },
-  { id: '2', ad: 'Susam Yağı', alindiMi: false },
-  { id: '3', ad: 'Havuç', alindiMi: true },
-];
+// Alışveriş listesi, favoriler ve kendi tarifleri. Giriş yapılmışsa Firestore'da, misafirken bellekte tutulur.
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import {
+  alisverisDurumunuGuncelle,
+  alisverisiDinle,
+  alisverisOgesiEkle,
+  alisverisOgesiSil,
+} from '../services/alisveris';
+import { favorileriDinle, favoridenCikar, favoriyeEkle } from '../services/favoriler';
+import { ozelTarifKaydet, ozelTarifleriDinle } from '../services/ozelTarifler';
+import { planaYaz, planiDinle, plandanSil } from '../services/plan';
+import { AlisverisOgesi, PlanOgesi, Tarif } from '../types';
 
 export type YeniTarifGirdisi = {
   ad: string;
@@ -18,95 +23,156 @@ type UygulamaContextDegeri = {
   alisverisListesi: AlisverisOgesi[];
   favoriTarifIds: string[];
   ozelTarifler: Tarif[];
+  haftalikPlan: PlanOgesi[];
+  hata: string;
   alisverisEkle: (ad: string) => void;
   eksikleriAlisveriseAktar: (eksikMalzemeler: string[]) => number;
   alisverisDurumDegistir: (id: string) => void;
   alisverisSil: (id: string) => void;
   tamamlananlariTemizle: () => void;
   favoriDegistir: (tarifId: string) => void;
-  ozelTarifEkle: (girdi: YeniTarifGirdisi) => Tarif;
+  ozelTarifEkle: (girdi: YeniTarifGirdisi) => Promise<Tarif>;
+  planaEkle: (gun: number, tarif: Tarif) => void;
+  plandanCikar: (gun: number) => void;
 };
 
 const UygulamaContext = createContext<UygulamaContextDegeri | undefined>(undefined);
 
 const normalizeEt = (metin: string) => metin.trim().toLocaleLowerCase('tr-TR');
+const yeniKimlik = () => `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+const KAYIT_HATASI = 'Değişiklik kaydedilemedi. İnternet bağlantını kontrol et.';
 
 export function UygulamaProvider({ children }: { children: ReactNode }) {
-  const [alisverisListesi, setAlisverisListesi] =
-    useState<AlisverisOgesi[]>(BASLANGIC_ALISVERIS);
+  const { kullanici } = useAuth();
+  const uid = kullanici ? kullanici.uid : null;
+
+  const [alisverisListesi, setAlisverisListesi] = useState<AlisverisOgesi[]>([]);
   const [favoriTarifIds, setFavoriTarifIds] = useState<string[]>([]);
   const [ozelTarifler, setOzelTarifler] = useState<Tarif[]>([]);
+  const [haftalikPlan, setHaftalikPlan] = useState<PlanOgesi[]>([]);
+  const [hata, setHata] = useState('');
+
+  // Giriş yapılınca bulut verisi dinlenir, çıkış yapılınca önceki kullanıcının verisi temizlenir
+  useEffect(() => {
+    setHata('');
+    if (!uid) {
+      setAlisverisListesi([]);
+      setFavoriTarifIds([]);
+      setOzelTarifler([]);
+      setHaftalikPlan([]);
+      return;
+    }
+    const okumaHatasi = () => setHata('Verilerin yüklenemedi.');
+    const dinlemeler = [
+      alisverisiDinle(setAlisverisListesi, okumaHatasi),
+      favorileriDinle(setFavoriTarifIds, okumaHatasi),
+      ozelTarifleriDinle(setOzelTarifler, okumaHatasi),
+      planiDinle(setHaftalikPlan, okumaHatasi),
+    ];
+    return () => dinlemeler.forEach((dinlemeyiBirak) => dinlemeyiBirak());
+  }, [uid]);
+
+  // Bulut işlemleri beklenmeden başlatılır, hata olursa uyarı gösterilir
+  function bulutaYaz(islem: Promise<unknown>) {
+    islem.catch(() => setHata(KAYIT_HATASI));
+  }
 
   function alisverisEkle(ad: string) {
-    const yeni: AlisverisOgesi = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      ad: ad.trim(),
-      alindiMi: false,
-    };
-    setAlisverisListesi((onceki) => [yeni, ...onceki]);
+    const temizAd = ad.trim();
+    if (uid) {
+      bulutaYaz(alisverisOgesiEkle(temizAd));
+      return;
+    }
+    setAlisverisListesi((onceki) => [{ id: yeniKimlik(), ad: temizAd, alindiMi: false }, ...onceki]);
   }
 
   function eksikleriAlisveriseAktar(eksikMalzemeler: string[]): number {
     const mevcutlar = new Set(alisverisListesi.map((oge) => normalizeEt(oge.ad)));
-    const eklenecekler: AlisverisOgesi[] = [];
+    const eklenecekler: string[] = [];
 
-    eksikMalzemeler.forEach((malzeme, sira) => {
+    eksikMalzemeler.forEach((malzeme) => {
       const anahtar = normalizeEt(malzeme);
       if (anahtar && !mevcutlar.has(anahtar)) {
         mevcutlar.add(anahtar);
-        eklenecekler.push({
-          id: `${Date.now()}-${sira}-${Math.random().toString(36).slice(2, 6)}`,
-          ad: malzeme.trim(),
-          alindiMi: false,
-        });
+        eklenecekler.push(malzeme.trim());
       }
     });
 
-    if (eklenecekler.length > 0) {
-      setAlisverisListesi((onceki) => [...eklenecekler, ...onceki]);
-    }
+    eklenecekler.forEach(alisverisEkle);
     return eklenecekler.length;
   }
 
   function alisverisDurumDegistir(id: string) {
+    const oge = alisverisListesi.find((aranan) => aranan.id === id);
+    if (!oge) return;
+    if (uid) {
+      bulutaYaz(alisverisDurumunuGuncelle(id, !oge.alindiMi));
+      return;
+    }
     setAlisverisListesi((onceki) =>
-      onceki.map((oge) => (oge.id === id ? { ...oge, alindiMi: !oge.alindiMi } : oge))
+      onceki.map((eleman) => (eleman.id === id ? { ...eleman, alindiMi: !eleman.alindiMi } : eleman))
     );
   }
 
   function alisverisSil(id: string) {
+    if (uid) {
+      bulutaYaz(alisverisOgesiSil(id));
+      return;
+    }
     setAlisverisListesi((onceki) => onceki.filter((oge) => oge.id !== id));
   }
 
   function tamamlananlariTemizle() {
-    setAlisverisListesi((onceki) => onceki.filter((oge) => !oge.alindiMi));
+    alisverisListesi.filter((oge) => oge.alindiMi).forEach((oge) => alisverisSil(oge.id));
   }
 
   function favoriDegistir(tarifId: string) {
+    const favoriMi = favoriTarifIds.includes(tarifId);
+    if (uid) {
+      bulutaYaz(favoriMi ? favoridenCikar(tarifId) : favoriyeEkle(tarifId));
+      return;
+    }
     setFavoriTarifIds((onceki) =>
-      onceki.includes(tarifId)
-        ? onceki.filter((id) => id !== tarifId)
-        : [...onceki, tarifId]
+      favoriMi ? onceki.filter((id) => id !== tarifId) : [...onceki, tarifId]
     );
   }
 
-  function ozelTarifEkle(girdi: YeniTarifGirdisi): Tarif {
-    const malzemeler = girdi.malzemelerMetni
-      .split(',')
-      .map((parca) => parca.trim())
-      .filter(Boolean);
-
-    const yeniTarif: Tarif = {
-      id: `ozel-${Date.now()}`,
+  async function ozelTarifEkle(girdi: YeniTarifGirdisi): Promise<Tarif> {
+    const yeniTarif: Omit<Tarif, 'id'> = {
       ad: girdi.ad.trim(),
       kategori: girdi.kategori,
+      bolge: 'Ev Yapımı',
       gorselUrl: 'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
-      malzemeler,
+      malzemeler: girdi.malzemelerMetni
+        .split(',')
+        .map((parca) => parca.trim())
+        .filter(Boolean),
       yapilis: girdi.yapilis.trim(),
     };
 
-    setOzelTarifler((onceki) => [yeniTarif, ...onceki]);
-    return yeniTarif;
+    if (uid) {
+      return ozelTarifKaydet(yeniTarif);
+    }
+    const yerelTarif: Tarif = { ...yeniTarif, id: `ozel-${yeniKimlik()}` };
+    setOzelTarifler((onceki) => [yerelTarif, ...onceki]);
+    return yerelTarif;
+  }
+
+  function planaEkle(gun: number, tarif: Tarif) {
+    const oge: PlanOgesi = { gun, tarifId: tarif.id, tarifAd: tarif.ad, gorselUrl: tarif.gorselUrl };
+    if (uid) {
+      bulutaYaz(planaYaz(oge));
+      return;
+    }
+    setHaftalikPlan((onceki) => [...onceki.filter((o) => o.gun !== gun), oge]);
+  }
+
+  function plandanCikar(gun: number) {
+    if (uid) {
+      bulutaYaz(plandanSil(gun));
+      return;
+    }
+    setHaftalikPlan((onceki) => onceki.filter((o) => o.gun !== gun));
   }
 
   return (
@@ -115,6 +181,8 @@ export function UygulamaProvider({ children }: { children: ReactNode }) {
         alisverisListesi,
         favoriTarifIds,
         ozelTarifler,
+        haftalikPlan,
+        hata,
         alisverisEkle,
         eksikleriAlisveriseAktar,
         alisverisDurumDegistir,
@@ -122,6 +190,8 @@ export function UygulamaProvider({ children }: { children: ReactNode }) {
         tamamlananlariTemizle,
         favoriDegistir,
         ozelTarifEkle,
+        planaEkle,
+        plandanCikar,
       }}
     >
       {children}

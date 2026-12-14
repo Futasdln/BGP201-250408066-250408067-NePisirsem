@@ -1,26 +1,68 @@
-// Kiler (evdeki malzemeler) işlemleri. Şimdilik SAHTE veri döner.
+// Kiler (evdeki malzemeler) Firestore'da users/{uid}/kiler altında saklanır
+import { User } from 'firebase/auth';
+import {
+  addDoc,
+  collection,
+  CollectionReference,
+  deleteDoc,
+  deleteField,
+  doc,
+  getDocs,
+  updateDoc,
+} from 'firebase/firestore';
 import { Malzeme } from '../types';
+import { auth, db } from './firebase';
 
-// Sahte kiler listesi. Uygulama kapanınca eklenenler silinir.
-const sahteKiler: Malzeme[] = [
-  { id: '1', ad: 'Domates', miktar: '3 adet' },
-  { id: '2', ad: 'Yumurta', miktar: '6 adet', sonKullanmaTarihi: '2026-12-01' },
-];
+function girisliKullanici(): User {
+  const kullanici = auth.currentUser;
+  if (!kullanici) {
+    throw new Error('Kileri kullanmak için giriş yapmalısın.');
+  }
+  return kullanici;
+}
 
+function kilerKoleksiyonu(): CollectionReference {
+  return collection(db, 'users', girisliKullanici().uid, 'kiler');
+}
+
+// Firestore tanımsız (undefined) değer kabul etmez, boş tarih alana hiç yazılmaz
+function kayitVerisi(malzeme: Omit<Malzeme, 'id'>) {
+  return malzeme.sonKullanmaTarihi
+    ? { ad: malzeme.ad, miktar: malzeme.miktar, sonKullanmaTarihi: malzeme.sonKullanmaTarihi }
+    : { ad: malzeme.ad, miktar: malzeme.miktar };
+}
+
+// Giriş yapılmamışsa kiler boştur
 export async function malzemeleriGetir(): Promise<Malzeme[]> {
-  return [...sahteKiler];
+  if (!auth.currentUser) return [];
+
+  const sonuc = await getDocs(kilerKoleksiyonu());
+  return sonuc.docs.map((kayit) => {
+    const veri = kayit.data();
+    return {
+      id: kayit.id,
+      ad: String(veri.ad),
+      miktar: String(veri.miktar),
+      sonKullanmaTarihi: veri.sonKullanmaTarihi ? String(veri.sonKullanmaTarihi) : undefined,
+    };
+  });
 }
 
 export async function malzemeEkle(malzeme: Omit<Malzeme, 'id'>): Promise<Malzeme> {
-  const yeniMalzeme: Malzeme = { ...malzeme, id: Date.now().toString() };
-  sahteKiler.push(yeniMalzeme);
-  return yeniMalzeme;
+  const kayit = await addDoc(kilerKoleksiyonu(), kayitVerisi(malzeme));
+  return { ...malzeme, id: kayit.id };
+}
+
+export async function malzemeGuncelle(id: string, malzeme: Omit<Malzeme, 'id'>): Promise<void> {
+  const kullanici = girisliKullanici();
+  await updateDoc(doc(db, 'users', kullanici.uid, 'kiler', id), {
+    ad: malzeme.ad,
+    miktar: malzeme.miktar,
+    sonKullanmaTarihi: malzeme.sonKullanmaTarihi ?? deleteField(),
+  });
 }
 
 export async function malzemeSil(id: string): Promise<void> {
-  const sira = sahteKiler.findIndex((malzeme) => malzeme.id === id);
-  if (sira === -1) {
-    throw new Error('Silinecek malzeme bulunamadı.');
-  }
-  sahteKiler.splice(sira, 1);
+  const kullanici = girisliKullanici();
+  await deleteDoc(doc(db, 'users', kullanici.uid, 'kiler', id));
 }
